@@ -14,6 +14,7 @@ from stdnum.ar import cuit as ar_cuit
 from stdnum.bg import vat as bg_vat
 from stdnum.gb import vat as gb_vat
 from stdnum.kr import rrn as kr_rrn
+from stdnum.se import vat as se_vat
 from stdnum.ve.rif import calc_check_digit as ve_rif_stdnum_check_digit
 from stdnum.ve.rif import is_valid as ve_rif_is_valid
 from validators.i18n.es import es_cif as is_cif
@@ -1672,15 +1673,19 @@ class TestSvSE(unittest.TestCase):
     def test_vat_id(self):
         for _ in range(100):
             vat_id = self.fake.vat_id()
-            assert re.search(r"SE\d{12}", vat_id)
+            assert re.fullmatch(r"SE\d{10}01", vat_id)
             assert int(vat_id[2]) in (1, 2, 3, 5, 6, 7, 8, 9)
-            assert int(vat_id[6:8]) >= 20
+            assert int(vat_id[4:6]) >= 20
+            assert se_vat.is_valid(vat_id)
 
     def test_org_and_vat_id(self):
-        for _ in range(100):
-            oid, vid = self.fake.org_and_vat_id()
-            assert oid.replace("-", "")[-10:] == vid[4:-2]
-            assert re.search(r"SE\d{12}", vid)
+        for long in (False, True):
+            for dash in (False, True):
+                for _ in range(100):
+                    oid, vid = self.fake.org_and_vat_id(long=long, dash=dash)
+                    assert oid.replace("-", "")[-10:] == vid[2:-2]
+                    assert re.fullmatch(r"SE\d{10}01", vid)
+                    assert se_vat.is_valid(vid)
 
 
 class TestThTH(unittest.TestCase):
