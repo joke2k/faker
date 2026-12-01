@@ -13,10 +13,22 @@ from faker.providers.person.fa_IR import Provider as FaIrPersonProvider
     [
         (EnNzAddressProvider.te_reo_parts, ("pa", "papa"), "papapa"),
         (ZhTwAddressProvider.street_names, ("國凱", "八德"), "國凱八德"),
-        (NlNlCompanyProvider.large_companies, ("Kruidvat", "Van Merksteijn Steel"), "KruidvatVan Merksteijn Steel"),
-        (NlNlCompanyProvider.large_companies, ("Karwei", "Varo Energy"), "KarweiVaro Energy"),
+        (
+            NlNlCompanyProvider.large_companies,
+            ("Kruidvat", "Van Merksteijn Steel"),
+            "KruidvatVan Merksteijn Steel",
+        ),
+        (
+            NlNlCompanyProvider.large_companies,
+            ("Karwei", "Varo Energy"),
+            "KarweiVaro Energy",
+        ),
         (JaJpJobProvider.jobs, ("エンジニア", "演奏家"), "エンジニア演奏家"),
-        (BnBdPersonProvider.language_names, ("বিহারী ভাষা", "বিসলামা"), "বিহারী ভাষাবিসলামা"),
+        (
+            BnBdPersonProvider.language_names,
+            ("বিহারী ভাষা", "বিসলামা"),
+            "বিহারী ভাষাবিসলামা",
+        ),
         (FaIrPersonProvider.first_names_female, ("فاطميا", "سارينا"), "فاطمياسارينا"),
     ],
 )
