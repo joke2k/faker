@@ -1,5 +1,10 @@
 ## Changelog
 
+### [v40.65.0 - 2026-12-02](https://github.com/joke2k/faker/compare/v40.64.0...v40.65.0)
+
+* Generate valid resident registration numbers in `ko_KR` `ssn()` (#2519). Thanks @b84330808.
+* Add `faker-vedic-astrology-birth-chart` to community providers (#2561). Thanks @abhishekagokhale.
+
 ### [v40.64.0 - 2026-12-02](https://github.com/joke2k/faker/compare/v40.63.0...v40.64.0)
 
 * Reseed the shared `Random` in forked child processes (#2578). Thanks @msamoylov.
