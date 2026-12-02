@@ -1,5 +1,10 @@
 ## Changelog
 
+### [v40.64.0 - 2026-12-02](https://github.com/joke2k/faker/compare/v40.63.0...v40.64.0)
+
+* Reseed the shared `Random` in forked child processes (#2578). Thanks @msamoylov.
+* Generate CLI repeat seeds on demand (#2575). Thanks @huhuowo.
+
 ### [v40.63.0 - 2026-11-20](https://github.com/joke2k/faker/compare/v40.62.0...v40.63.0)
 
 * Add `es_VE` SSN provider with cédula and RIF (#2514). Thanks @josephgedaly.
