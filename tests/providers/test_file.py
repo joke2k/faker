@@ -76,6 +76,10 @@ class TestFile(unittest.TestCase):
             assert reg_device.match(path)
             assert path.startswith("/dev/sd")
 
+    def test_mmc_device_and_partition(self):
+        assert re.fullmatch(r"/dev/mmcblk[0-9]+", self.fake.unix_device("mmcblk"))
+        assert re.fullmatch(r"/dev/mmcblk[0-9]+p[1-9][0-9]*", self.fake.unix_partition("mmcblk"))
+
     def test_unix_partition(self):
         reg_part = re.compile(r"^/dev/(vd|sd|xvd)[a-z]\d$")
         # Test default
