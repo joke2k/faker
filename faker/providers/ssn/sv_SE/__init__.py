@@ -11,8 +11,8 @@ class Provider(SsnProvider):
     @staticmethod
     def _org_to_vat(org_id: str) -> str:
         org_id = org_id.replace("-", "")
-        if len(org_id) == 10:
-            org_id = "16" + org_id
+        if len(org_id) == 12 and org_id.startswith("16"):
+            org_id = org_id[2:]
         return f"SE{org_id}01"
 
     def ssn(
@@ -74,7 +74,7 @@ class Provider(SsnProvider):
         http://ec.europa.eu/taxation_customs/vies/faq.html#item_11
         :return: A random Swedish VAT ID, based on a valid Org ID
         """
-        oid = self.org_id(long=True, dash=False)
+        oid = self.org_id(long=False, dash=False)
         vid = Provider._org_to_vat(oid)
         return vid
 
