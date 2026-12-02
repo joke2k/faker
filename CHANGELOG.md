@@ -1,5 +1,9 @@
 ## Changelog
 
+### [v40.69.0 - 2026-12-02](https://github.com/joke2k/faker/compare/v40.68.0...v40.69.0)
+
+* Generate `cs_CZ` and `sk_SK` birth numbers with real dates (#2525). Thanks @jayhemnani9910.
+
 ### [v40.68.0 - 2026-12-02](https://github.com/joke2k/faker/compare/v40.67.0...v40.68.0)
 
 * Put family name first for `zh_CN` credit card owner (#2522). Thanks @X6M-Work.
