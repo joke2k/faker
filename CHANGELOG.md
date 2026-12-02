@@ -1,5 +1,9 @@
 ## Changelog
 
+### [v40.67.0 - 2026-12-02](https://github.com/joke2k/faker/compare/v40.66.0...v40.67.0)
+
+* Generate `nl_NL` VAT IDs that satisfy the mod 97 check (#2493). Thanks @simpleqt.
+
 ### [v40.66.0 - 2026-12-02](https://github.com/joke2k/faker/compare/v40.65.0...v40.66.0)
 
 * Remove invalid `13` registration group from `es_ES` ISBN provider (#2476). Thanks @harmehak0173.
