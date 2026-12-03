@@ -475,6 +475,20 @@ class Provider(AddressProvider):
     street_address_formats = road_address_formats
     address_formats = road_address_formats
 
+    def _format_address(self, pattern: str) -> str:
+        if pattern.startswith("{{metropolitan_city}} {{borough}}"):
+            city = self.generator.parse("{{metropolitan_city}}")
+            if city == "세종특별자치시":
+                pattern = pattern.replace(" {{borough}}", "", 1)
+            pattern = pattern.replace("{{metropolitan_city}}", city, 1)
+        return self.generator.parse(pattern)
+
+    def address(self) -> str:
+        return self._format_address(self.random_element(self.address_formats))
+
+    def street_address(self) -> str:
+        return self._format_address(self.random_element(self.street_address_formats))
+
     def land_number(self) -> str:
         """
         :example: 507
@@ -486,7 +500,7 @@ class Provider(AddressProvider):
         :example: 세종특별자치시 어진동 507
         """
         pattern: str = self.random_element(self.land_address_formats)
-        return self.generator.parse(pattern)
+        return self._format_address(pattern)
 
     def road_number(self) -> str:
         """
@@ -499,7 +513,7 @@ class Provider(AddressProvider):
         :example: 세종특별자치시 도움5로 19 (어진동)
         """
         pattern: str = self.random_element(self.road_address_formats)
-        return self.generator.parse(pattern)
+        return self._format_address(pattern)
 
     def address_detail(self) -> str:
         """
