@@ -477,6 +477,46 @@ class TestInternetProvider:
         multicast_address = provider.mac_address(multicast=True)
         assert int(multicast_address[0:2], base=16) % 2 == 1
 
+        @pytest.mark.parametrize(
+        "multicast, upper, expected_first_octet",
+        [
+            (False, False, "00"),
+            (False, True, "fe"),
+            (True, False, "01"),
+            (True, True, "ff"),
+        ]
+    )
+    def test_mac_address_first_octet_endpoints(self, faker, multicast, upper, expected_first_octet):
+        provider = InternetProvider(faker)
+
+        # mac_address() draws the last five octets with randint() first
+        # (five _randbelow calls), then the first octet with randrange().
+        # The fake _randbelow below honours the bound it is given, so it
+        # returns the lowest/highest value the real RNG could return for
+        # that range, selecting the lowest/highest valid first octet for
+        # each parity.
+        calls = {"count": 0}
+
+        def _randbelow(n):
+            calls["count"] += 1
+            if calls["count"] <= 5:
+                return 0
+            return n - 1 if upper else 0
+
+        with patch.object(provider.generator.random, "_randbelow", side_effect=_randbelow):
+            address = provider.mac_address(multicast=multicast)
+
+        assert address.split(":")[0] == expected_first_octet
+
+    def test_mac_address_first_octet_full_range(self, faker):
+        provider = InternetProvider(faker)
+
+        for multicast in (False, True):
+            faker.seed_instance(0)
+            octets = {provider.mac_address(multicast=multicast).split(":")[0] for _ in range(10000)}
+            expected = {f"{n:02x}" for n in range(int(multicast), 256, 2)}
+            assert octets == expected
+
     def test_port_number(self, faker, num_samples):
         for _ in range(num_samples):
             assert 0 <= faker.port_number() <= 65535
