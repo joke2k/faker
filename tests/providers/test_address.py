@@ -1934,7 +1934,8 @@ class TestKoKr:
 
     @pytest.mark.parametrize("method", ["address", "street_address", "road_address", "land_address"])
     @pytest.mark.parametrize("city, borough", [("세종특별자치시", ""), ("서울특별시", " 중구")])
-    def test_city_address_borough(self, faker, monkeypatch, method, city, borough):
+    def test_city_address_borough(self, monkeypatch, method, city, borough):
+        faker = Faker("ko_KR")
         generator = faker["ko_KR"]
         provider = next(p for p in generator.get_providers() if isinstance(p, KoKrAddressProvider))
         generator.set_formatter("metropolitan_city", lambda: city)
