@@ -1932,6 +1932,28 @@ class TestKaGe:
 class TestKoKr:
     """Test ko_KR address provider methods"""
 
+    @pytest.mark.parametrize("method", ["address", "street_address", "road_address", "land_address"])
+    @pytest.mark.parametrize("city, borough", [("세종특별자치시", ""), ("서울특별시", " 중구")])
+    def test_city_address_borough(self, monkeypatch, method, city, borough):
+        faker = Faker("ko_KR")
+        generator = faker["ko_KR"]
+        provider = next(p for p in generator.get_providers() if isinstance(p, KoKrAddressProvider))
+        generator.set_formatter("metropolitan_city", lambda: city)
+        generator.set_formatter("borough", lambda: "중구")
+        generator.set_formatter("road", lambda: "도움로 19")
+        generator.set_formatter("town", lambda: "어진동")
+        generator.set_formatter("land_number", lambda: "507")
+        formats = {
+            "address": "address_formats",
+            "street_address": "street_address_formats",
+            "road_address": "road_address_formats",
+            "land_address": "land_address_formats",
+        }
+        name = formats[method]
+        monkeypatch.setattr(provider, name, (getattr(provider, name)[0],))
+        suffix = " 어진동 507" if method == "land_address" else " 도움로 19"
+        assert getattr(faker, method)() == city + borough + suffix
+
     def test_old_postal_code(self, faker, num_samples):
         for _ in range(num_samples):
             old_postal_code = faker.old_postal_code()
