@@ -386,7 +386,16 @@ class Provider(BaseProvider):
         "ZWG": "ZiG",
     }
 
+    historical_currencies: ElementsType[Tuple[str, str]] = (
+        ("DEM", "Deutsche Mark"),
+        ("FRF", "French franc"),
+        ("ITL", "Italian lira"),
+    )
+
     price_formats: ElementsType[str] = ["#.##", "%#.##", "%##.##", "%,###.##", "%#,###.##"]
+
+    def historical_currency(self) -> Tuple[str, str]:
+        return self.random_element(self.historical_currencies)
 
     def currency(self) -> Tuple[str, str]:
         return self.random_element(self.currencies)
