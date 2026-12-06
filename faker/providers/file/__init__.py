@@ -293,7 +293,7 @@ class Provider(BaseProvider):
         or an empty sequence (the path will have no extension). Default
         behaviour is the same as |file_name|
 
-        if ``file_system`` is set (default="linux"), the generated path uses
+        if ``file_system_rule`` is set (default="linux"), the generated path uses
         specified file system path standard, the list of valid file systems include:
         ``'windows'``, ``'linux'``.
         If ``allowed_path_traversal_elements`` is set, it should be a sequence
@@ -309,7 +309,7 @@ class Provider(BaseProvider):
         :sample: extension=[]
         :sample: extension=''
         :sample: extension=["a", "bc", "def"]
-        :sample: depth=5, category='video', extension='abcdef', file_system='windows'
+        :sample: depth=5, category='video', extension='abcdef', file_system_rule='windows'
         :sample: depth=3, allowed_path_traversal_elements=['.', '..']
         """
 
