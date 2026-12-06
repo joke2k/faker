@@ -1,11 +1,13 @@
 import re
 
+from collections import Counter
 from typing import Pattern
 from unittest import mock
 
 import pytest
 
 from faker import Faker, providers
+from faker.providers.address import zh_CN
 from faker.providers.address.ar_DZ import Provider as ArDzAddressProvider
 from faker.providers.address.az_AZ import Provider as AzAzAddressProvider
 from faker.providers.address.cs_CZ import Provider as CsCzAddressProvider
@@ -60,6 +62,7 @@ from faker.providers.address.th_TH import Provider as ThThAddressProvider
 from faker.providers.address.uk_UA import Provider as UkUaAddressProvider
 from faker.providers.address.vi_VN import Provider as ViVNAddressProvider
 from faker.providers.address.zh_CN import Provider as ZhCnAddressProvider
+from faker.providers.address.zh_CN._admin_divisions import _ADMIN_DIVISIONS, _CHILDREN_BY_PARENT, _index_admin_divisions
 from faker.providers.address.zh_TW import Provider as ZhTwAddressProvider
 from faker.providers.address.zu_ZA import Provider as ZuZaAddressProvider
 
@@ -2868,6 +2871,152 @@ class TestZhCn:
         for _ in range(num_samples):
             address = faker.address()
             assert isinstance(address, str)
+
+    @pytest.mark.parametrize(
+        ("divisions", "expected_prefix"),
+        [
+            pytest.param(
+                (
+                    ("320000", "江苏省", 1, None),
+                    ("320200", "无锡市", 2, "320000"),
+                    ("320100", "南京市", 2, "320000"),
+                    ("320102", "玄武区", 3, "320100"),
+                ),
+                "江苏省南京市玄武区",
+                id="province-prefecture-county",
+            ),
+            pytest.param(
+                (("500000", "重庆市", 1, None), ("500230", "丰都县", 3, "500000")),
+                "重庆市丰都县",
+                id="municipality",
+            ),
+            pytest.param(
+                (("410000", "河南省", 1, None), ("419001", "济源市", 3, "410000")),
+                "河南省济源市",
+                id="province-administered-county",
+            ),
+            pytest.param(
+                (("440000", "广东省", 1, None), ("441900", "东莞市", 2, "440000")),
+                "广东省东莞市",
+                id="prefecture-leaf",
+            ),
+            pytest.param(
+                (
+                    ("650000", "新疆维吾尔自治区", 1, None),
+                    ("654000", "伊犁哈萨克自治州", 2, "650000"),
+                    ("654200", "塔城地区", 2, "654000"),
+                    ("654201", "塔城市", 3, "654200"),
+                ),
+                "新疆维吾尔自治区伊犁哈萨克自治州塔城地区塔城市",
+                id="ili-tacheng",
+            ),
+            pytest.param(
+                (
+                    ("650000", "新疆维吾尔自治区", 1, None),
+                    ("654000", "伊犁哈萨克自治州", 2, "650000"),
+                    ("654300", "阿勒泰地区", 2, "654000"),
+                    ("654301", "阿勒泰市", 3, "654300"),
+                ),
+                "新疆维吾尔自治区伊犁哈萨克自治州阿勒泰地区阿勒泰市",
+                id="ili-altay",
+            ),
+        ],
+    )
+    def test_address_with_admin_divisions_path(self, faker, monkeypatch, divisions, expected_prefix):
+        monkeypatch.setattr(zh_CN, "_CHILDREN_BY_PARENT", _index_admin_divisions(divisions))
+        monkeypatch.setattr(ZhCnAddressProvider, "random_element", lambda self, candidates: candidates[0])
+        monkeypatch.setattr(ZhCnAddressProvider, "street_address", lambda self: "测试路A座")
+        monkeypatch.setattr(ZhCnAddressProvider, "postcode", lambda self: "123456")
+
+        assert faker.address_with_admin_divisions() == f"{expected_prefix}测试路A座 123456"
+
+    @pytest.mark.parametrize(
+        ("code", "name"),
+        [("710000", "台湾省"), ("810000", "香港特别行政区"), ("820000", "澳门特别行政区")],
+    )
+    def test_address_with_admin_divisions_province_leaf(self, faker, monkeypatch, code, name):
+        roots = _CHILDREN_BY_PARENT[None]
+        root = (code, name, 1, None)
+        assert root in roots
+        assert code not in _CHILDREN_BY_PARENT
+
+        select_root = mock.Mock(side_effect=[root])
+        monkeypatch.setattr(ZhCnAddressProvider, "random_element", select_root)
+        monkeypatch.setattr(ZhCnAddressProvider, "street_address", lambda self: "测试路A座")
+        monkeypatch.setattr(ZhCnAddressProvider, "postcode", lambda self: "123456")
+
+        assert faker.address_with_admin_divisions() == f"{name}测试路A座 123456"
+        select_root.assert_called_once_with(roots)
+
+    def test_admin_divisions_integrity(self):
+        by_code = {division[0]: division for division in _ADMIN_DIVISIONS}
+        assert len(by_code) == len(_ADMIN_DIVISIONS)
+        assert Counter(division[2] for division in _ADMIN_DIVISIONS) == {1: 34, 2: 333, 3: 2844}
+        assert "350527" not in by_code
+        province_prefixes = (
+            "11 12 13 14 15 21 22 23 31 32 33 34 35 36 37 41 42 43 44 45 46 " "50 51 52 53 54 61 62 63 64 65 71 81 82"
+        )
+        roots = {code for code, _, _, parent in _ADMIN_DIVISIONS if parent is None}
+        assert roots == {f"{prefix}0000" for prefix in province_prefixes.split()}
+
+        for code, name, level, parent in _ADMIN_DIVISIONS:
+            assert re.fullmatch(r"[0-9]{6}", code)
+            assert name.strip()
+            assert level in (1, 2, 3)
+            assert (parent is None) == (level == 1)
+            assert parent is None or parent in by_code
+
+        visited_codes = set()
+        visited_paths = set()
+        pending = [(None, "")]
+        while pending:
+            parent, prefix = pending.pop()
+            children = _CHILDREN_BY_PARENT.get(parent, ())
+            codes = [child[0] for child in children]
+            assert codes == sorted(codes)
+            for child in children:
+                code, name, _, child_parent = child
+                path = prefix + name
+                assert child_parent == parent
+                assert by_code[code] == child
+                assert code not in visited_codes
+                assert path not in visited_paths
+                visited_codes.add(code)
+                visited_paths.add(path)
+                pending.append((code, path))
+        assert visited_codes == by_code.keys()
+
+        for code in ("110000", "120000", "310000", "500000"):
+            assert all(child[2] == 3 for child in _CHILDREN_BY_PARENT[code])
+        for code in ("441900", "442000", "460400", "620200"):
+            assert by_code[code][2] == 2
+            assert code not in _CHILDREN_BY_PARENT
+
+    @pytest.mark.parametrize(
+        ("code", "expected_level", "expected_parent"),
+        [
+            ("320100", 2, "320000"),
+            ("320102", 3, "320100"),
+            ("500230", 3, "500000"),
+            ("419001", 3, "410000"),
+            ("654000", 2, "650000"),
+            ("654200", 2, "654000"),
+            ("654300", 2, "654000"),
+        ],
+    )
+    def test_admin_division_parent(self, code, expected_level, expected_parent):
+        division = next(division for division in _ADMIN_DIVISIONS if division[0] == code)
+        assert division[2:] == (expected_level, expected_parent)
+
+    def test_address_with_admin_divisions_seed(self):
+        first = Faker("zh_CN")
+        second = Faker("zh_CN")
+        first.seed_instance(2026)
+        second.seed_instance(2026)
+
+        assert [first.address_with_admin_divisions() for _ in range(5)] == [
+            second.address_with_admin_divisions() for _ in range(5)
+        ]
 
 
 class TestZhTw:
