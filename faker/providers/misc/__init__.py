@@ -757,7 +757,9 @@ class Provider(BaseProvider):
 
             if isinstance(data, dict):
                 for name, definition in data.items():
-                    if isinstance(definition, (tuple, list, set)):
+                    if definition is None:
+                        entry[name] = None
+                    elif isinstance(definition, (tuple, list, set)):
                         entry[name] = [process_dict_structure(item) for item in definition]
                     elif isinstance(definition, (dict, int, float, bool)):
                         entry[name] = process_dict_structure(definition)
