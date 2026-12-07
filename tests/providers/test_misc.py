@@ -742,6 +742,42 @@ class TestMiscProvider:
         assert json_data["dict"]["item1"] == "FooBars"
         assert json_data["dict"]["item2"] == "FooBar"
 
+    def test_json_dict_format_none_value(self, faker_with_foobar):
+        kwargs = {"data_columns": {"value": None, "item": "foo_bar"}, "num_rows": 1}
+        json_data = json.loads(faker_with_foobar.json(**kwargs))
+
+        assert json_data == {"value": None, "item": "FooBar"}
+
+    def test_json_dict_format_none_value_multiple_rows(self, faker_with_foobar):
+        kwargs = {"data_columns": {"value": None, "item": "foo_bar"}, "num_rows": 3}
+        json_data = json.loads(faker_with_foobar.json(**kwargs))
+
+        assert json_data == [{"value": None, "item": "FooBar"}] * 3
+
+    def test_json_dict_format_nested_none_value(self, faker_with_foobar):
+        kwargs = {"data_columns": {"value": {"nested": None, "item": "foo_bar"}}, "num_rows": 1}
+        json_data = json.loads(faker_with_foobar.json(**kwargs))
+
+        assert json_data == {"value": {"nested": None, "item": "FooBar"}}
+
+    def test_json_dict_format_nested_none_value_multiple_rows(self, faker_with_foobar):
+        kwargs = {"data_columns": {"value": {"nested": None, "item": "foo_bar"}}, "num_rows": 2}
+        json_data = json.loads(faker_with_foobar.json(**kwargs))
+
+        assert json_data == [{"value": {"nested": None, "item": "FooBar"}}] * 2
+
+    def test_json_dict_format_none_in_list(self, faker_with_foobar):
+        kwargs = {"data_columns": {"list": [None, "foo_bar"]}, "num_rows": 1}
+        json_data = json.loads(faker_with_foobar.json(**kwargs))
+
+        assert json_data == {"list": [None, "FooBar"]}
+
+    def test_json_dict_format_none_in_list_multiple_rows(self, faker_with_foobar):
+        kwargs = {"data_columns": {"list": [None, "foo_bar"]}, "num_rows": 2}
+        json_data = json.loads(faker_with_foobar.json(**kwargs))
+
+        assert json_data == [{"list": [None, "FooBar"]}] * 2
+
     def test_json_type_integrity_datetime_using_encoder(self, faker_with_foobar):
         class DateTimeEncoder(json.JSONEncoder):
             def default(self, obj):
