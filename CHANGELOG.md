@@ -1,5 +1,31 @@
 ## Changelog
 
+### [v40.69.0 - 2026-12-02](https://github.com/joke2k/faker/compare/v40.68.0...v40.69.0)
+
+* Generate `cs_CZ` and `sk_SK` birth numbers with real dates (#2525). Thanks @jayhemnani9910.
+
+### [v40.68.0 - 2026-12-02](https://github.com/joke2k/faker/compare/v40.67.0...v40.68.0)
+
+* Put family name first for `zh_CN` credit card owner (#2522). Thanks @X6M-Work.
+
+### [v40.67.0 - 2026-12-02](https://github.com/joke2k/faker/compare/v40.66.0...v40.67.0)
+
+* Generate `nl_NL` VAT IDs that satisfy the mod 97 check (#2493). Thanks @simpleqt.
+
+### [v40.66.0 - 2026-12-02](https://github.com/joke2k/faker/compare/v40.65.0...v40.66.0)
+
+* Remove invalid `13` registration group from `es_ES` ISBN provider (#2476). Thanks @harmehak0173.
+
+### [v40.65.0 - 2026-12-02](https://github.com/joke2k/faker/compare/v40.64.0...v40.65.0)
+
+* Generate valid resident registration numbers in `ko_KR` `ssn()` (#2519). Thanks @b84330808.
+* Add `faker-vedic-astrology-birth-chart` to community providers (#2561). Thanks @abhishekagokhale.
+
+### [v40.64.0 - 2026-12-02](https://github.com/joke2k/faker/compare/v40.63.0...v40.64.0)
+
+* Reseed the shared `Random` in forked child processes (#2578). Thanks @msamoylov.
+* Generate CLI repeat seeds on demand (#2575). Thanks @huhuowo.
+
 ### [v40.63.0 - 2026-11-20](https://github.com/joke2k/faker/compare/v40.62.0...v40.63.0)
 
 * Add `es_VE` SSN provider with cédula and RIF (#2514). Thanks @josephgedaly.

@@ -13,6 +13,7 @@ import pytest
 from stdnum.ar import cuit as ar_cuit
 from stdnum.bg import vat as bg_vat
 from stdnum.gb import vat as gb_vat
+from stdnum.kr import rrn as kr_rrn
 from stdnum.ve.rif import calc_check_digit as ve_rif_stdnum_check_digit
 from stdnum.ve.rif import is_valid as ve_rif_is_valid
 from validators.i18n.es import es_cif as is_cif
@@ -36,6 +37,7 @@ from faker.providers.ssn.fr_FR import Provider as fr_Provider
 from faker.providers.ssn.fr_FR import calculate_checksum as fr_calculate_checksum
 from faker.providers.ssn.hr_HR import checksum as hr_checksum
 from faker.providers.ssn.it_IT import checksum as it_checksum
+from faker.providers.ssn.ko_KR import checksum as ko_checksum
 from faker.providers.ssn.lv_LV import Provider as lv_Provider
 from faker.providers.ssn.mk_MK import Provider as MkMKSsnProvider
 from faker.providers.ssn.no_NO import Provider as no_Provider
@@ -115,11 +117,13 @@ class TestCsCZ(unittest.TestCase):
             assert re.search(r"^CZ\d{8,10}$", self.fake.vat_id())
 
     def test_birth_number(self):
-        for _ in range(100):
+        for _ in range(2000):
             birth_number = self.fake.birth_number()
             assert len(birth_number) in [10, 11]
             assert birth_number[6] == "/"
             assert int(birth_number.replace("/", "")) % 11 == 0
+            month = int(birth_number[2:4])
+            datetime(2000 + int(birth_number[:2]), month - 50 if month > 50 else month, int(birth_number[4:6]))
 
 
 class TestDeAT(unittest.TestCase):
@@ -1243,6 +1247,33 @@ class TestItIT(unittest.TestCase):
         self.assertEqual(ssn[:3], "FOA")
 
 
+class TestKoKR(unittest.TestCase):
+    num_sample_runs = 1000
+
+    def setUp(self):
+        self.fake = Faker("ko_KR")
+        Faker.seed(0)
+        self.samples = [self.fake.ssn() for _ in range(self.num_sample_runs)]
+
+    def test_checksum(self):
+        assert ko_checksum("971013901990") == 2
+
+    def test_ssn_format(self):
+        for sample in self.samples:
+            assert re.fullmatch(r"\d{6}-\d{7}", sample)
+
+    def test_ssn_is_valid(self):
+        for sample in self.samples:
+            kr_rrn.validate(sample)
+
+    def test_ssn_century_digit(self):
+        assert {sample[7] for sample in self.samples} == {"1", "2", "3", "4"}
+
+        this_year = datetime.now().year
+        for sample in self.samples:
+            assert this_year - 116 <= kr_rrn.get_birth_date(sample).year <= this_year
+
+
 class TestLvLV(unittest.TestCase):
     num_sample_runs = 10
 
@@ -1311,7 +1342,10 @@ class TestNlNL(unittest.TestCase):
 
     def test_vat_id(self):
         for _ in range(100):
-            assert re.search(r"^NL\d{9}B\d{2}$", self.fake.vat_id())
+            vat_id = self.fake.vat_id()
+            assert re.search(r"^NL\d{9}B\d{2}$", vat_id)
+            # Dutch BTW-nummers require the 9 digits to be divisible by 97
+            assert int(vat_id[2:11]) % 97 == 0
 
 
 class TestNoNO(unittest.TestCase):
@@ -1510,11 +1544,13 @@ class TestSkSK(unittest.TestCase):
             assert re.search(r"^SK\d{10}$", self.fake.vat_id())
 
     def test_birth_number(self):
-        for _ in range(100):
+        for _ in range(2000):
             birth_number = self.fake.birth_number()
             assert len(birth_number) in [10, 11]
             assert birth_number[6] == "/"
             assert int(birth_number.replace("/", "")) % 11 == 0
+            month = int(birth_number[2:4])
+            datetime(2000 + int(birth_number[:2]), month - 50 if month > 50 else month, int(birth_number[4:6]))
 
 
 class TestSrBA(unittest.TestCase):
