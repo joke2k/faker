@@ -679,6 +679,29 @@ class TestMiscProvider:
         assert json_data["list"][0]["item"] == "FooBars"
         assert json_data["list"][1]["item"] == "FooBar"
 
+    @pytest.mark.parametrize("num_rows", [1, 2])
+    @pytest.mark.parametrize("record_type", [tuple, list])
+    def test_json_list_format_nested_object_arrays(self, faker_with_foobar, num_rows, record_type):
+        data_columns = [
+            (
+                "objects",
+                [
+                    record_type([("first", "foo_bar"), ("second", "{{ foo_bar }}s")]),
+                    record_type([("only", "foo_bar")]),
+                    record_type(),
+                ],
+            ),
+            ("values", [record_type([(None, "foo_bar")])]),
+            ("legacy", [("item", "foo_bar"), (None, "foo_bar")]),
+        ]
+        result = json.loads(faker_with_foobar.json(data_columns=data_columns, num_rows=num_rows))
+        expected = {
+            "objects": [{"first": "FooBar", "second": "FooBars"}, {"only": "FooBar"}, {}],
+            "values": ["FooBar"],
+            "legacy": [{"item": "FooBar"}, "FooBar"],
+        }
+        assert result == (expected if num_rows == 1 else [expected, expected])
+
     def test_json_list_format_nested_objects(self, faker_with_foobar):
         kwargs = {
             "data_columns": [

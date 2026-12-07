@@ -2255,7 +2255,10 @@ class Faker:
 
         With the list format the definition can be a list of records, to create
         a list within the structure data.  For literal entries within the list,
-        set the 'field_name' to None.
+        set the 'field_name' to None. An array element can also be a sequence
+        of records, representing an object with multiple fields. For example,
+        ``[('items', [(('name', 'name'), ('score', 'pyint'))])]`` produces an
+        array containing an object with both ``name`` and ``score`` fields.
 
         :param data_columns: specification for the data structure
         :type data_columns: dict
