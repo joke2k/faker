@@ -475,16 +475,15 @@ class TestInternetProvider:
         assert int(unicast_address[0:2], base=16) % 2 == 0
 
         multicast_address = provider.mac_address(multicast=True)
-        assert int(multicast_address[0:2], base=16) % 2 == 1
-
+        assert int(multicast_address[0:2], base=16) % 2 =
+        
         @pytest.mark.parametrize(
         "multicast, upper, expected_first_octet",
         [
             (False, False, "00"),
-            (False, True, "fe"),
-            (True, False, "01"),
+            (False, True, "fe"),(True, False, "01"),
             (True, True, "ff"),
-        ]
+        ],
     )
     def test_mac_address_first_octet_endpoints(self, faker, multicast, upper, expected_first_octet):
         provider = InternetProvider(faker)
