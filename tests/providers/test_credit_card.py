@@ -5,7 +5,9 @@ from typing import Pattern
 from faker.providers.bank.ru_RU import Provider as RuRuBankProvider
 from faker.providers.bank.uk_UA import Provider as UkUaBankProvider
 from faker.providers.credit_card import Provider as CreditCardProvider
+from faker.providers.credit_card.fa_IR import Provider as FaIrCreditCardProvider
 from faker.providers.person.zh_CN import Provider as ZhCnPersonProvider
+from faker.utils.checksums import luhn_checksum
 
 
 class TestCreditCardProvider:
@@ -82,6 +84,28 @@ class TestCreditCardProvider:
                 number = provider._generate_number(prefix, 15)
                 assert len(number) == 15
                 assert self.jcb_pattern.fullmatch(number)
+
+
+class TestFaIr:
+    """Test fa_IR credit card provider methods"""
+
+    def test_bank_card_prefixes(self, faker, num_samples):
+        expected_prefixes = {
+            "saderat": "603769",
+            "tat": "636214",
+            "mehre_ghtesad": "639370",
+            "saman": "621986",
+        }
+        for card_type, prefix in expected_prefixes.items():
+            for _ in range(num_samples):
+                number = faker.credit_card_number(card_type)
+                assert re.fullmatch(prefix + r"[0-9]{10}", number)
+                assert luhn_checksum(number) == 0
+
+    def test_card_types_have_distinct_prefixes(self):
+        card_types = FaIrCreditCardProvider.credit_card_types.values()
+        prefixes = [prefix for card in card_types for prefix in card.prefixes]
+        assert len(prefixes) == len(set(prefixes))
 
 
 class TestPtPt:
