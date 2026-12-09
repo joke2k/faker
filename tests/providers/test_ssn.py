@@ -32,6 +32,8 @@ from faker.providers.ssn.es_MX import curp_checksum as mx_curp_checksum
 from faker.providers.ssn.es_MX import ssn_checksum as mx_ssn_checksum
 from faker.providers.ssn.es_VE import rif_check_digit as ve_rif_check_digit
 from faker.providers.ssn.et_EE import checksum as et_checksum
+from faker.providers.ssn.fa_IR import Provider as fa_IR_Provider
+from faker.providers.ssn.fa_IR import checksum as fa_ir_checksum
 from faker.providers.ssn.fi_FI import Provider as fi_Provider
 from faker.providers.ssn.fr_FR import Provider as fr_Provider
 from faker.providers.ssn.fr_FR import calculate_checksum as fr_calculate_checksum
@@ -1028,6 +1030,34 @@ class TestEtEE(unittest.TestCase):
     def test_vat_id(self):
         for _ in range(100):
             assert re.search(r"^EE\d{9}$", self.fake.vat_id())
+
+
+class TestFaIR(unittest.TestCase):
+    # Valid and invalid national codes from the persian-tools test suite.
+    VALID = ("0499370899", "0790419904", "0084575948", "0963695398", "0684159414", "1583250689", "4032152314")
+    INVALID = ("4271427685", "0200203041", "0684159415")
+
+    def setUp(self):
+        self.fake = Faker("fa_IR")
+        Faker.seed(0)
+
+    def test_checksum(self):
+        for code in self.VALID:
+            assert fa_ir_checksum(code[:9]) == int(code[9])
+        for code in self.INVALID:
+            assert fa_ir_checksum(code[:9]) != int(code[9])
+
+    def test_ssn(self):
+        for _ in range(100):
+            ssn = self.fake.ssn()
+            assert re.fullmatch(r"\d{10}", ssn)
+            assert int(ssn[9]) == fa_ir_checksum(ssn[:9])
+            assert ssn[3:9] != "000000"
+            assert len(set(ssn)) > 1
+
+    def test_ssn_skips_codes_that_are_not_issued(self):
+        with mock.patch.object(fa_IR_Provider, "numerify", side_effect=["111111111", "123000000", "008457594"]):
+            assert self.fake.ssn() == "0084575948"
 
 
 class TestFiFI(unittest.TestCase):
