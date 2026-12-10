@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 import pytest
 
+from faker import Faker
 from faker.providers.currency.mk_MK import Provider as MkMKCurrencyProvider
 
 
@@ -46,6 +47,27 @@ class TestAzAz:
         for _ in range(num_samples):
             pricetag = faker.pricetag()
             assert isinstance(pricetag, str)
+
+
+class TestBnBd:
+    """Test bn_BD currency provider"""
+
+    @classmethod
+    def setup_class(cls):
+        from faker.providers.currency.bn_BD import Provider as BnBdCurrencyProvider
+
+        cls.provider = BnBdCurrencyProvider
+
+    def test_currency_codes_are_iso_4217_codes(self):
+        for code, _ in self.provider.currencies:
+            assert re.fullmatch(r"[A-Z]{3}", code), code
+
+    def test_pricetag(self):
+        fake = Faker("bn_BD")
+        fake.seed_instance(0)
+        for _ in range(100):
+            pricetag = fake.pricetag()
+            assert pricetag.startswith("\u09f3 ")
 
 
 class TestCsCz:
