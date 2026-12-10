@@ -11,6 +11,7 @@ from faker.providers.person.az_AZ import Provider as AzAzProvider
 from faker.providers.person.cs_CZ import Provider as CsCZProvider
 from faker.providers.person.de_AT import Provider as DeAtProvider
 from faker.providers.person.de_LI import Provider as DeLiProvider
+from faker.providers.person.de_LU import Provider as DeLuProvider
 from faker.providers.person.en import Provider as EnProvider
 from faker.providers.person.en_GB import Provider as EnGBProvider
 from faker.providers.person.en_IE import Provider as EnIEProvider
@@ -353,6 +354,31 @@ class TestDeLi(unittest.TestCase):
         name_male = self.fake.first_name_male()
         assert isinstance(name_male, str)
         assert name_male in DeLiProvider.first_names_male
+
+    def test_names_use_locale_first_names(self):
+        first_names = set(DeLiProvider.first_names_male) | set(DeLiProvider.first_names_female)
+        for _ in range(100):
+            assert self.fake.first_name() in first_names
+            assert self.fake.name().split()[0] in first_names
+            assert self.fake.name_male().split()[0] in DeLiProvider.first_names_male
+            assert self.fake.name_female().split()[0] in DeLiProvider.first_names_female
+
+
+class TestDeLu(unittest.TestCase):
+    """Tests person in the de_LU locale"""
+
+    def setUp(self):
+        self.fake = Faker("de_LU")
+        Faker.seed(0)
+
+    def test_names_use_locale_first_names(self):
+        first_names = set(DeLuProvider.first_names_male) | set(DeLuProvider.first_names_female)
+        for _ in range(100):
+            assert self.fake.first_name() in first_names
+            assert self.fake.name().split()[0] in first_names
+            assert self.fake.name_male().split()[0] in DeLuProvider.first_names_male
+            assert self.fake.name_female().split()[0] in DeLuProvider.first_names_female
+            assert self.fake.name_nonbinary().split()[0] in DeLuProvider.first_names_nonbinary
 
 
 class TestEn(unittest.TestCase):
@@ -2221,6 +2247,16 @@ class TestViVn(unittest.TestCase):
 
         name = self.fake.first_name()
         assert name in ViVNProvider.first_names
+
+    def test_first_name_uses_locale_first_names(self):
+        first_names = (
+            set(ViVNProvider.first_names_female)
+            | set(ViVNProvider.first_names_unisex)
+            | set(ViVNProvider.first_names_male)
+        )
+        for _ in range(100):
+            assert self.fake.first_name() in first_names
+            assert self.fake.first_name_nonbinary() in first_names
 
     def test_middle_names(self):
         """test the middle name"""

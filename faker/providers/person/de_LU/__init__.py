@@ -1,9 +1,18 @@
 from collections import OrderedDict
 
+from faker.utils.datasets import add_ordereddicts
+
 from .. import Provider as PersonProvider
 
 
 class Provider(PersonProvider):
+    formats_male = ("{{first_name_male}} {{last_name}}",)
+
+    formats_female = ("{{first_name_female}} {{last_name}}",)
+
+    formats_nonbinary = ("{{first_name_nonbinary}} {{last_name}}",)
+
+    formats = formats_male + formats_female
 
     # Source for last names: https://nachnamen.net/luxemburg
     last_names = OrderedDict(
@@ -938,3 +947,5 @@ class Provider(PersonProvider):
         + list(first_names_female.items())
         + list(first_names_male.items())
     )
+
+    first_names = add_ordereddicts(first_names_male, first_names_female)

@@ -1,9 +1,16 @@
 from collections import OrderedDict
 
+from faker.utils.datasets import add_ordereddicts
+
 from .. import Provider as PersonProvider
 
 
 class Provider(PersonProvider):
+    formats_male = ("{{first_name_male}} {{last_name}}",)
+
+    formats_female = ("{{first_name_female}} {{last_name}}",)
+
+    formats = formats_male + formats_female
 
     # Top 50 surnames in Liechtenstein
     # Weighted by number of occurrences
@@ -551,3 +558,5 @@ class Provider(PersonProvider):
             ("Zoe", 0.00361),
         )
     )
+
+    first_names = add_ordereddicts(first_names_male, first_names_female)
