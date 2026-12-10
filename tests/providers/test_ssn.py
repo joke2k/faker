@@ -1092,14 +1092,14 @@ class TestFrCH:
     @pytest.mark.parametrize(
         "digits,expected",
         [
-            ("22500105", "CHE225001055"),
-            ("60362354", "CHE603623540"),
-            ("36806684", "CHE368066842"),
+            ("17151406", "CHE171514069"),
+            ("22535871", "CHE225358714"),
+            ("10000007", "CHE100000070"),
         ],
         ids=[
-            "checksum_remainder_11",
-            "checksum_remainder_10",
-            "checksum_remainder_other",
+            "registered_uid_1",
+            "registered_uid_2",
+            "checksum_remainder_0",
         ],
     )
     def test_checksum(self, digits, expected):
@@ -1115,6 +1115,30 @@ class TestFrCH:
         ):
             result = fake.vat_id()
             assert result == expected
+
+    def test_check_digit_10_is_skipped(self):
+        """Numbers whose check digit would be 10 are not assigned, so
+        another number is drawn."""
+        fake = Faker("fr_CH")
+
+        with mock.patch(
+            "faker.providers.ssn.fr_CH.Provider.numerify",
+            side_effect=["10000016", "17151406"],
+            autospec=True,
+        ):
+            assert fake.vat_id() == "CHE171514069"
+
+    @pytest.mark.parametrize("locale", ["fr_CH", "de_CH"])
+    def test_vat_id_is_valid(self, locale):
+        weights = (5, 4, 3, 2, 7, 6, 5, 4)
+        fake = Faker(locale)
+        Faker.seed(0)
+        for _ in range(100):
+            vat_id = fake.vat_id()
+            assert re.fullmatch(r"CHE\d{9}", vat_id)
+            check_digit = 11 - sum(int(d) * w for d, w in zip(vat_id[3:11], weights)) % 11
+            assert check_digit != 10
+            assert int(vat_id[11]) == check_digit % 11
 
 
 class TestFrDz(TestArDz):
