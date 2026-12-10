@@ -574,6 +574,30 @@ class TestPyfloat(unittest.TestCase):
             self.assertGreaterEqual(result, -0.9)
             self.assertLessEqual(result, 0.1)
 
+    def test_negative_half_of_interval_is_sampled(self):
+        """
+        Both halves of an interval spanning zero must be reachable.
+
+        The integer part is drawn from ``[min_value + 1, max_value - 1]``, which
+        collapses to ``0`` for narrow intervals.  In that case every result used
+        to be non-negative: ``pyfloat(min_value=-1, max_value=1)`` never
+        returned a negative number.
+        """
+        for min_value, max_value in ((-1, 1), (-0.5, 1), (-1, 100)):
+            values = [self.fake.pyfloat(min_value=min_value, max_value=max_value) for _ in range(500)]
+
+            self.assertTrue(
+                any(value < 0 for value in values),
+                f"pyfloat({min_value=}, {max_value=}) never generated a negative value",
+            )
+            self.assertTrue(
+                any(value > 0 for value in values),
+                f"pyfloat({min_value=}, {max_value=}) never generated a positive value",
+            )
+            for value in values:
+                self.assertGreaterEqual(value, min_value)
+                self.assertLessEqual(value, max_value)
+
 
 class TestPyint(unittest.TestCase):
     def setUp(self):

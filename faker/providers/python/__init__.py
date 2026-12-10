@@ -218,7 +218,21 @@ class Provider(BaseProvider):
 
             left_number = self.random_number(left_digits)
 
-        result = float(f"{sign}{left_number}.{self.random_number(right_digits)}")
+        # The integer part is drawn from [min_value + 1, max_value - 1] so that
+        # appending fractional digits stays inside the bounds.  When that range
+        # cannot go negative, the (-1, 0) band would never be sampled; draw it
+        # explicitly, weighted by its share of the interval.
+        sample_negative_band = (
+            min_value is not None
+            and min_value < 0
+            and max_value is not None
+            and left_min_value >= 0
+            and self.generator.random.random() < -min_value / (max_value - min_value)
+        )
+        if sample_negative_band:
+            result = -round(self.generator.random.uniform(0, -min_value), right_digits)
+        else:
+            result = float(f"{sign}{left_number}.{self.random_number(right_digits)}")
         if positive and result == 0:
             if right_digits:
                 result = float("0." + "0" * (right_digits - 1) + "1")
