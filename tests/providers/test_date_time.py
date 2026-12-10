@@ -249,6 +249,14 @@ class TestDateTime(unittest.TestCase):
         date = datetime(2000, 1, 1, tzinfo=pytz)
         assert date.tzinfo == pytz
 
+    def test_pytimezone_localized_timezone_names(self):
+        """Locales that translate timezone() names still return loadable zones."""
+        for locale in ("ar_AA", "ar_DZ", "ar_EG", "bn_BD", "ru_RU"):
+            fake = Faker(locale)
+            fake.seed_instance(0)
+            for _ in range(50):
+                assert isinstance(fake.pytimezone(), zoneinfo.ZoneInfo)
+
     def test_pytimezone_tzdata_missing_error(self):
         """Test that helpful error is raised when tzdata is needed but missing."""
         from unittest.mock import patch

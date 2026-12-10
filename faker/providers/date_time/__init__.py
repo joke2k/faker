@@ -2549,14 +2549,17 @@ class Provider(BaseProvider):
 
     def pytimezone(self, *args: Any, **kwargs: Any) -> Optional[TzInfo]:
         """
-        Generate a random timezone (see ``faker.timezone`` for any args)
-        and return a Python object usable as a ``tzinfo`` for ``datetime``
-        or other fakers.
+        Generate a random IANA timezone and return a Python object usable
+        as a ``tzinfo`` for ``datetime`` or other fakers.
 
         :sample:
         """
+        # Some locales translate the names returned by ``timezone()`` (for example
+        # ar_AA, bn_BD and ru_RU), and zoneinfo can only load IANA names, so pick
+        # from the IANA names of the base provider.
+        tz_name = self.generator.random.choice(self.random_element(Provider.countries).timezones)
         try:
-            return zoneinfo.ZoneInfo(self.timezone(*args, **kwargs))  # type: ignore
+            return zoneinfo.ZoneInfo(tz_name)  # type: ignore
         except zoneinfo.ZoneInfoNotFoundError as exc:
             msg = (
                 f"Timezone data not found: {exc}. "
