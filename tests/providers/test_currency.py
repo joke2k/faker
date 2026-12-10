@@ -1,3 +1,5 @@
+import importlib
+import pkgutil
 import re
 
 from unittest.mock import patch
@@ -5,7 +7,19 @@ from unittest.mock import patch
 import pytest
 
 from faker import Faker
+from faker.providers import currency as currency_providers
 from faker.providers.currency.mk_MK import Provider as MkMKCurrencyProvider
+
+
+@pytest.mark.parametrize(
+    "locale",
+    sorted(module.name for module in pkgutil.iter_modules(currency_providers.__path__)),
+)
+def test_locale_currency_codes_are_iso_4217_codes(locale):
+    """Locale currency lists translate the names, never the codes."""
+    provider = importlib.import_module(f"faker.providers.currency.{locale}").Provider
+    for code, _ in provider.currencies:
+        assert re.fullmatch(r"[A-Z]{3}", code), code
 
 
 class TestArDz:
@@ -51,16 +65,6 @@ class TestAzAz:
 
 class TestBnBd:
     """Test bn_BD currency provider"""
-
-    @classmethod
-    def setup_class(cls):
-        from faker.providers.currency.bn_BD import Provider as BnBdCurrencyProvider
-
-        cls.provider = BnBdCurrencyProvider
-
-    def test_currency_codes_are_iso_4217_codes(self):
-        for code, _ in self.provider.currencies:
-            assert re.fullmatch(r"[A-Z]{3}", code), code
 
     def test_pricetag(self):
         fake = Faker("bn_BD")
