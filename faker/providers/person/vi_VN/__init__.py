@@ -75,6 +75,8 @@ class Provider(PersonProvider):
         "Trọng",
     )
 
+    first_names = first_names_female + first_names_unisex + first_names_male
+
     middle_names = (
         "Văn",
         "Thị",
