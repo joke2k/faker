@@ -1387,9 +1387,8 @@ class Faker:
 
     def pytimezone(self, *args: Any, **kwargs: Any) -> Optional[datetime.tzinfo]:
         """
-        Generate a random timezone (see ``faker.timezone`` for any args)
-        and return a Python object usable as a ``tzinfo`` for ``datetime``
-        or other fakers.
+        Generate a random IANA timezone and return a Python object usable
+        as a ``tzinfo`` for ``datetime`` or other fakers.
 
         :sample:
         """
