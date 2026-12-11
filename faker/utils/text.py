@@ -12,7 +12,8 @@ def slugify(value: str, allow_dots: bool = False, allow_unicode: bool = False) -
     """
     Converts to lowercase, removes non-word characters (alphanumerics and
     underscores) and converts spaces to hyphens. Also strips leading and
-    trailing whitespace. Modified to optionally allow dots.
+    trailing whitespace, hyphens and underscores. Modified to optionally
+    allow dots, which are also stripped from the ends.
 
     Adapted from Django 1.9
     """
@@ -21,8 +22,8 @@ def slugify(value: str, allow_dots: bool = False, allow_unicode: bool = False) -
     value = str(value)
     if allow_unicode:
         value = unicodedata.normalize("NFKC", value)
-        value = pattern.sub("", value).strip().lower()
-        return _re_spaces.sub("-", value)
-    value = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode("ascii")
+    else:
+        value = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode("ascii")
     value = pattern.sub("", value).strip().lower()
-    return _re_spaces.sub("-", value)
+    value = _re_spaces.sub("-", value)
+    return value.strip("-_." if allow_dots else "-_")
