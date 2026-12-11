@@ -39,3 +39,14 @@ def test_slugify_with_multiple_spaces_and_hyphens():
     result = slugify(input_text)
 
     assert result == expected_output
+
+
+def test_slugify_strips_leading_and_trailing_separators():
+    assert slugify("  --Hello World--  ") == "hello-world"
+    assert slugify("_hello_world_") == "hello_world"
+    assert slugify("---") == ""
+
+
+def test_slugify_strips_leading_and_trailing_separators_with_options():
+    assert slugify("...hello...", allow_dots=True) == "hello"
+    assert slugify("--héllo wörld--", allow_unicode=True) == "héllo-wörld"
