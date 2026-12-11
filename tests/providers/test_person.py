@@ -1,5 +1,6 @@
 import datetime
 import re
+import unicodedata
 import unittest
 
 from unittest import mock
@@ -1207,6 +1208,18 @@ class TestHiIN(unittest.TestCase):
                 assert name[-1][-1] in HiINProvider.suffixes
             else:
                 assert name[-1] in HiINProvider.last_names
+
+    def test_names_are_well_formed(self):
+        """Verify that no name starts with a combining vowel sign"""
+        for name in HiINProvider.first_names + HiINProvider.last_names:
+            assert not unicodedata.category(name[0]).startswith("M"), name
+
+    def test_prefix(self):
+        """Verify that prefixes are titles that match the gender"""
+        assert "श्री" not in HiINProvider.prefixes_female
+        assert "श्रीमती" not in HiINProvider.prefixes_male
+        # These words mean "honorific" and are not titles
+        assert not {"आदरसूचक", "सम्मानसूचक", "आदरवाचक", "सम्मानात्मक"} & set(HiINProvider.prefixes)
 
 
 class TestHyAM(unittest.TestCase):
