@@ -1853,3 +1853,14 @@ class TestMkMk(unittest.TestCase):
             digits = [int(c) for c in ssn[:12]]
             expected_check = MkMKSsnProvider._checksum(digits)
             assert int(ssn[12]) == expected_check, f"Bad checksum in {ssn}"
+
+    def test_ssn_is_a_valid_embg(self):
+        """The check digit must follow the JMBG/EMBG rule, not just _checksum."""
+        weights = (7, 6, 5, 4, 3, 2, 7, 6, 5, 4, 3, 2)
+        for _ in range(1000):
+            ssn = self.fake.ssn()
+            digits = [int(c) for c in ssn]
+            remainder = sum(w * d for w, d in zip(weights, digits[:12])) % 11
+            assert remainder != 1, f"EMBG {ssn!r} has no valid check digit"
+            expected_check = 0 if remainder == 0 else 11 - remainder
+            assert digits[12] == expected_check, f"Bad checksum in {ssn}"
