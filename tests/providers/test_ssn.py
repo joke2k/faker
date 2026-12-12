@@ -14,6 +14,7 @@ from stdnum.ar import cuit as ar_cuit
 from stdnum.bg import vat as bg_vat
 from stdnum.gb import vat as gb_vat
 from stdnum.kr import rrn as kr_rrn
+from stdnum.pl import nip as pl_nip
 from stdnum.ve.rif import calc_check_digit as ve_rif_stdnum_check_digit
 from stdnum.ve.rif import is_valid as ve_rif_is_valid
 from validators.i18n.es import es_cif as is_cif
@@ -1426,8 +1427,11 @@ class TestPlPL(unittest.TestCase):
             assert re.search(r"^\d{11}$", self.fake.ssn())
 
     def test_vat_id(self):
-        for _ in range(100):
-            assert re.search(r"^PL\d{10}$", self.fake.vat_id())
+        for _ in range(1000):
+            vat_id = self.fake.vat_id()
+            assert re.search(r"^PL\d{10}$", vat_id)
+            # The tenth digit of a NIP is a mod 11 check digit
+            assert pl_nip.is_valid(vat_id)
 
 
 class TestPtBR(unittest.TestCase):
