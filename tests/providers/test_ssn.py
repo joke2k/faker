@@ -28,6 +28,7 @@ from faker.providers.ssn.en_IN import calculate_gstin_checksum
 from faker.providers.ssn.es_AR import cuit_check_digit, cuit_with_check_digit
 from faker.providers.ssn.es_CL import rut_check_digit as cl_rut_checksum
 from faker.providers.ssn.es_CO import nit_check_digit
+from faker.providers.ssn.es_MX import STATES_RENAPO
 from faker.providers.ssn.es_MX import curp_checksum as mx_curp_checksum
 from faker.providers.ssn.es_MX import ssn_checksum as mx_ssn_checksum
 from faker.providers.ssn.es_VE import rif_check_digit as ve_rif_check_digit
@@ -882,6 +883,47 @@ class TestEsMX:
             assert len(curp) == 18
             assert re.search(r"^[A-Z]{4}\d{6}[A-Z]{6}[0A]\d$", curp)
             assert mx_curp_checksum(curp[:-1]) == int(curp[-1])
+
+    def test_curp_state_codes_are_renapo_codes(self):
+        # RENAPO catalogue; Queretaro is QT, not QO (see #2515).
+        expected = {
+            "AS",
+            "BC",
+            "BS",
+            "CC",
+            "CL",
+            "CM",
+            "CS",
+            "CH",
+            "DF",
+            "DG",
+            "GT",
+            "GR",
+            "HG",
+            "JC",
+            "MC",
+            "MN",
+            "MS",
+            "NT",
+            "NL",
+            "OC",
+            "PL",
+            "QT",
+            "QR",
+            "SP",
+            "SL",
+            "SR",
+            "TC",
+            "TS",
+            "TL",
+            "VZ",
+            "YN",
+            "ZS",
+            "NE",
+        }
+        assert set(STATES_RENAPO) == expected
+        for _ in range(100):
+            assert self.fake.curp()[11:13] in expected
 
     def test_rfc_natural(self):
         for _ in range(100):
