@@ -395,6 +395,8 @@ class UniqueProxy:
                 if hashable_retval not in generated:
                     break
                 retval = function(*args, **kwargs)
+                if self._excluded_types and isinstance(retval, self._excluded_types):
+                    return retval
                 hashable_retval = self._make_hashable(retval)
             else:
                 raise UniquenessException(f"Got duplicated values after {_UNIQUE_ATTEMPTS:,} iterations.")
