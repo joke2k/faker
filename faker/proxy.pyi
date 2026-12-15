@@ -2098,7 +2098,7 @@ class Faker:
     def csv(
         self,
         header: Optional[Sequence[str]] = ...,
-        data_columns: Tuple[str, str] = ...,
+        data_columns: Union[List[str], Tuple[str, ...]] = ...,
         num_rows: int = ...,
         include_row_ids: bool = ...,
     ) -> str:
@@ -2119,7 +2119,7 @@ class Faker:
         self,
         dialect: str = ...,
         header: Optional[Sequence[str]] = ...,
-        data_columns: Tuple[str, str] = ...,
+        data_columns: Union[List[str], Tuple[str, ...]] = ...,
         num_rows: int = ...,
         include_row_ids: bool = ...,
         **fmtparams: Any
@@ -2363,7 +2363,7 @@ class Faker:
     def psv(
         self,
         header: Optional[Sequence[str]] = ...,
-        data_columns: Tuple[str, str] = ...,
+        data_columns: Union[List[str], Tuple[str, ...]] = ...,
         num_rows: int = ...,
         include_row_ids: bool = ...,
     ) -> str:
@@ -2490,7 +2490,7 @@ class Faker:
     def tsv(
         self,
         header: Optional[Sequence[str]] = ...,
-        data_columns: Tuple[str, str] = ...,
+        data_columns: Union[List[str], Tuple[str, ...]] = ...,
         num_rows: int = ...,
         include_row_ids: bool = ...,
     ) -> str:

@@ -521,7 +521,7 @@ class Provider(BaseProvider):
         self,
         dialect: str = "faker-csv",
         header: Optional[Sequence[str]] = None,
-        data_columns: Tuple[str, str] = ("{{name}}", "{{address}}"),
+        data_columns: Union[List[str], Tuple[str, ...]] = ("{{name}}", "{{address}}"),
         num_rows: int = 10,
         include_row_ids: bool = False,
         **fmtparams: Any,
@@ -585,7 +585,7 @@ class Provider(BaseProvider):
     def csv(
         self,
         header: Optional[Sequence[str]] = None,
-        data_columns: Tuple[str, str] = ("{{name}}", "{{address}}"),
+        data_columns: Union[List[str], Tuple[str, ...]] = ("{{name}}", "{{address}}"),
         num_rows: int = 10,
         include_row_ids: bool = False,
     ) -> str:
@@ -610,7 +610,7 @@ class Provider(BaseProvider):
     def tsv(
         self,
         header: Optional[Sequence[str]] = None,
-        data_columns: Tuple[str, str] = ("{{name}}", "{{address}}"),
+        data_columns: Union[List[str], Tuple[str, ...]] = ("{{name}}", "{{address}}"),
         num_rows: int = 10,
         include_row_ids: bool = False,
     ) -> str:
@@ -635,7 +635,7 @@ class Provider(BaseProvider):
     def psv(
         self,
         header: Optional[Sequence[str]] = None,
-        data_columns: Tuple[str, str] = ("{{name}}", "{{address}}"),
+        data_columns: Union[List[str], Tuple[str, ...]] = ("{{name}}", "{{address}}"),
         num_rows: int = 10,
         include_row_ids: bool = False,
     ) -> str:
