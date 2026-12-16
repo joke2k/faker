@@ -57,11 +57,18 @@ class Provider(SsnProvider):
             raise ValueError("Finnish SSN do not support people born before the year 1800 or after the year 2999")
         return separator
 
-    vat_id_formats = ("FI########",)
-
     def vat_id(self) -> str:
         """
         http://ec.europa.eu/taxation_customs/vies/faq.html#item_11
         :return: A random Finnish VAT ID
+
+        The 8 digits of a Finnish VAT number (the business ID without
+        its hyphen) carry a mod-11 check digit: weighted with
+        (7, 9, 10, 5, 8, 4, 2, 1), they must sum to a multiple of 11.
         """
-        return self.bothify(self.random_element(self.vat_id_formats))
+        weights = (7, 9, 10, 5, 8, 4, 2)
+        while True:
+            base = f"{self.random_int(min=0, max=9_999_999):07d}"
+            check_digit = (-sum(weight * int(digit) for weight, digit in zip(weights, base))) % 11
+            if check_digit < 10:
+                return f"FI{base}{check_digit}"
