@@ -1,5 +1,9 @@
 ## Changelog
 
+### [v40.70.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.69.0...v40.70.0)
+
+* Raise `AttributeError` for unsupported methods when using weights (#2523). Thanks @rahul05ranjan.
+
 ### [v40.69.0 - 2026-12-02](https://github.com/joke2k/faker/compare/v40.68.0...v40.69.0)
 
 * Generate `cs_CZ` and `sk_SK` birth numbers with real dates (#2525). Thanks @jayhemnani9910.
