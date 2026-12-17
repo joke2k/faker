@@ -1,5 +1,10 @@
 ## Changelog
 
+### [v40.71.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.70.0...v40.71.0)
+
+* Add automotive provider for `en_IN` (#2480). Thanks @ShriyansBharuka.
+* Document the minimum Python version in the README (#2592). Thanks @harmehak0173.
+
 ### [v40.70.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.69.0...v40.70.0)
 
 * Raise `AttributeError` for unsupported methods when using weights (#2523). Thanks @rahul05ranjan.
