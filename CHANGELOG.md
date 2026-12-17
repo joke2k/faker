@@ -1,5 +1,9 @@
 ## Changelog
 
+### [v40.79.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.78.0...v40.79.0)
+
+* Use calendar ages for `zh_CN` SSN birth dates (#2547). Thanks @Tibefox.
+
 ### [v40.78.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.77.0...v40.78.0)
 
 * Generate `ko_KR` postcodes with assigned prefixes only (#2544). Thanks @wonjangcloud9.
