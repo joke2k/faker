@@ -1,5 +1,12 @@
 ## Changelog
 
+### [v40.75.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.74.0...v40.75.0)
+
+* Fix `id_ID` postcodes starting with 0 (#2536). Thanks @insanrizky.
+* Fix `id_ID` license plates using invalid region codes and numbers (#2535). Thanks @insanrizky.
+* Add `id_ID` ssn provider for the Indonesian NIK (#2533). Thanks @insanrizky.
+* Fix `id_ID` phone numbers keeping the trunk prefix 0 after +62 (#2532). Thanks @insanrizky.
+
 ### [v40.74.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.73.0...v40.74.0)
 
 * Keep current-period date and datetime providers within the period (#2531). Thanks @anticipate218.
