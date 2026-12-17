@@ -140,6 +140,30 @@ def test_float_min_and_max_value_does_not_crash(
     Faker().pydecimal(left_digits, right_digits, min_value=min_value, max_value=max_value)
 
 
+@pytest.mark.parametrize(
+    "min_value,max_value,left_digits,right_digits",
+    [
+        ("1e1000", None, None, 0),
+        (None, "-1e1000", None, 0),
+        ("-1e1000", "1e1000", None, 0),
+        ("1e1000", "2e1000", 1001, 0),
+        ("1e-1000", "2e-1000", 0, 1001),
+        ("-2e-1000", "-1e-1000", 0, 1001),
+    ],
+)
+def test_pydecimal_bounds_outside_float_range(min_value, max_value, left_digits, right_digits):
+    fake = Faker()
+    fake.seed_instance(0)
+    lower = decimal.Decimal(min_value) if min_value is not None else None
+    upper = decimal.Decimal(max_value) if max_value is not None else None
+    result = fake.pydecimal(min_value=lower, max_value=upper, left_digits=left_digits, right_digits=right_digits)
+    assert result.is_finite()
+    if lower is not None:
+        assert result >= lower
+    if upper is not None:
+        assert result <= upper
+
+
 class TestPyDict(unittest.TestCase):
     def setUp(self):
         self.fake = Faker()
