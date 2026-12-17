@@ -3458,6 +3458,64 @@ class Faker:
 
     def zipcode_in_army(self) -> int: ...
     def zipcode_in_military(self) -> int: ...
+    def bharat_series_license_plate(self) -> str:
+        """
+        Generate a Bharat Series (BH series) vehicle license plate.
+
+        Format: YY BH #### XX
+        - YY: 2-digit registration year
+        - BH: Literal 'BH'
+        - ####: 4-digit unique number (0001-9999)
+        - XX: 2 letters (excluding 'I' and 'O')
+
+        :example: '22 BH 1234 AA'
+        """
+        ...
+
+    def registration_number(self) -> str:
+        """
+        Generate a 4-digit unique registration number (0001-9999).
+        """
+        ...
+
+    def rto_code(self) -> str:
+        """
+        Generate a 2-digit RTO district code (01-99).
+        """
+        ...
+
+    def series_code(self) -> str:
+        """
+        Generate a 2-letter series code.
+        """
+        ...
+
+    def single_series_code(self) -> str:
+        """
+        Generate a 1-letter series code.
+        """
+        ...
+
+    def standard_license_plate(self) -> str:
+        """
+        Generate a standard Indian vehicle registration plate.
+
+        Format: SS DD XX ####
+        - SS: 2-letter State/UT code
+        - DD: 2-digit RTO district code
+        - XX: Optional series code (1-2 letters)
+        - ####: 4-digit unique number (0001-9999)
+
+        :example: 'MH 12 AB 1234'
+        """
+        ...
+
+    def state_code(self) -> str:
+        """
+        Generate a 2-letter Indian state or union territory code.
+        """
+        ...
+
     def aadhaar_id(self) -> str:
         """
         Aadhaar is a 12 digit person identifier generated for residents of

@@ -1,5 +1,33 @@
 ## Changelog
 
+### [v40.75.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.74.0...v40.75.0)
+
+* Fix `id_ID` postcodes starting with 0 (#2536). Thanks @insanrizky.
+* Fix `id_ID` license plates using invalid region codes and numbers (#2535). Thanks @insanrizky.
+* Add `id_ID` ssn provider for the Indonesian NIK (#2533). Thanks @insanrizky.
+* Fix `id_ID` phone numbers keeping the trunk prefix 0 after +62 (#2532). Thanks @insanrizky.
+
+### [v40.74.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.73.0...v40.74.0)
+
+* Keep current-period date and datetime providers within the period (#2531). Thanks @anticipate218.
+
+### [v40.73.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.72.0...v40.73.0)
+
+* Generate valid Aadhaar numbers for `en_IN` (#2526). Thanks @jayhemnani9910.
+
+### [v40.72.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.71.0...v40.72.0)
+
+* Fix MAC address first-octet upper bounds (#2505). Thanks @JackyHsu-X.
+
+### [v40.71.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.70.0...v40.71.0)
+
+* Add automotive provider for `en_IN` (#2480). Thanks @ShriyansBharuka.
+* Document the minimum Python version in the README (#2592). Thanks @harmehak0173.
+
+### [v40.70.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.69.0...v40.70.0)
+
+* Raise `AttributeError` for unsupported methods when using weights (#2523). Thanks @rahul05ranjan.
+
 ### [v40.69.0 - 2026-12-02](https://github.com/joke2k/faker/compare/v40.68.0...v40.69.0)
 
 * Generate `cs_CZ` and `sk_SK` birth numbers with real dates (#2525). Thanks @jayhemnani9910.
