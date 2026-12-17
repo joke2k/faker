@@ -745,3 +745,32 @@ class TestMkMk:
             code = faker.currency_code()
             assert isinstance(code, str)
             assert code in codes
+
+class TestHist:
+    def test_historical_currency_values(self):
+        from faker import Faker
+        fake = Faker("en_US")
+        expected = {
+                ("DEM", "Deutsche Mark"),
+                ("FRF", "French franc"),
+                ("ITL", "Italian lira")
+            }
+        for _ in range(100):
+            assert fake.historical_currency() in expected
+
+    def test_historical_currency_seed(self):
+        from faker import Faker
+        fake = Faker("en_US")
+        fake.seed_instance(123)
+        first = [fake.historical_currency() for _ in range(10)]
+
+        fake.seed_instance(123)
+        second = [fake.historical_currency() for _ in range(10)]
+
+        assert first == second
+
+    def test_historical_currency_inherited(self):
+        from faker import Faker
+
+        fake = Faker("de_DE")
+        assert isinstance(fake.historical_currency(), tuple)
