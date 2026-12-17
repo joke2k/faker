@@ -1,5 +1,9 @@
 ## Changelog
 
+### [v40.74.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.73.0...v40.74.0)
+
+* Keep current-period date and datetime providers within the period (#2531). Thanks @anticipate218.
+
 ### [v40.73.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.72.0...v40.73.0)
 
 * Generate valid Aadhaar numbers for `en_IN` (#2526). Thanks @jayhemnani9910.
