@@ -21,6 +21,17 @@ class TestSelectiveUniqueness:
 
         # Should not raise UniquenessException
 
+    def test_excluded_types_apply_on_retries(self):
+        """A retry that draws an excluded type returns it instead of looping.
+
+        True == 1, so without the exclusion on retries the second call
+        retried _UNIQUE_ATTEMPTS times and raised UniquenessException.
+        """
+        self.fake.seed_instance(1)
+        proxy = self.fake.unique.exclude_types([bool])
+        assert proxy.random_element((1, True)) == 1
+        assert proxy.random_element((1, True)) is True
+
     def test_exclude_types_still_enforces_other_types(self):
         """Test that non-excluded types still enforce uniqueness."""
         proxy = self.fake.unique.exclude_types([bool])
