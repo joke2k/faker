@@ -870,7 +870,7 @@ class Provider(BaseProvider):
                     raise TypeError("Invalid arguments type. Must be a dictionary")
 
                 result = self._value_format_selection(definition, **kwargs)
-                row.append(f'{result:{align_map.get(align, "<")}{width}}'[:width])
+                row.append(f'{result!s:{align_map.get(align, "<")}{width}}'[:width])
 
             data.append("".join(row))
         return "\n".join(data)
