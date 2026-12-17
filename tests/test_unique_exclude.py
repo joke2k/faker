@@ -21,6 +21,17 @@ class TestSelectiveUniqueness:
 
         # Should not raise UniquenessException
 
+    @pytest.mark.parametrize("excluded", [True, False])
+    def test_exclude_types_on_retry(self, monkeypatch, excluded):
+        # A duplicate forces a retry. True also compares equal to the seen integer 1.
+        values = iter([1, 1, excluded, 1, excluded, 2])
+        monkeypatch.setattr(self.fake, "random_element", lambda: next(values))
+        proxy = self.fake.unique.exclude_types([bool])
+
+        assert proxy.random_element() == 1
+        assert proxy.random_element() is excluded
+        assert proxy.random_element() is excluded
+
     def test_exclude_types_still_enforces_other_types(self):
         """Test that non-excluded types still enforce uniqueness."""
         proxy = self.fake.unique.exclude_types([bool])
