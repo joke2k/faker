@@ -1,5 +1,9 @@
 ## Changelog
 
+### [v40.78.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.77.0...v40.78.0)
+
+* Generate `ko_KR` postcodes with assigned prefixes only (#2544). Thanks @wonjangcloud9.
+
 ### [v40.77.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.76.0...v40.77.0)
 
 * Fix `es_AR` `name_female` and `name_male` raising `AttributeError` (#2540). Thanks @patrick-immometrica.
