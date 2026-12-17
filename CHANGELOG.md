@@ -1,5 +1,9 @@
 ## Changelog
 
+### [v40.76.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.75.0...v40.76.0)
+
+* Fix unique proxy failing on list, set and dict arguments (#2539). Thanks @patrick-immometrica.
+
 ### [v40.75.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.74.0...v40.75.0)
 
 * Fix `id_ID` postcodes starting with 0 (#2536). Thanks @insanrizky.
