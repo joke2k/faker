@@ -23,6 +23,7 @@ from faker.providers.address.en_IN import Provider as EnInAddressProvider
 from faker.providers.address.en_MS import Provider as EnMsAddressProvider
 from faker.providers.address.en_NZ import Provider as EnNzAddressProvider
 from faker.providers.address.en_PH import Provider as EnPhAddressProvider
+from faker.providers.address.en_PK import Provider as EnPkAddressProvider
 from faker.providers.address.en_US import Provider as EnUsAddressProvider
 from faker.providers.address.es_CO import Provider as EsCoAddressProvider
 from faker.providers.address.es_ES import Provider as EsEsAddressProvider
@@ -916,6 +917,54 @@ class TestEnPh:
             assert lgu in self.province_lgus or lgu in self.metro_manila_lgus
             assert int(postcode) in self.postcodes
             assert province in self.provinces or province == "Metro Manila"
+
+
+class TestEnPk:
+    """Test en_PK address provider methods"""
+
+    def test_city(self, faker, num_samples):
+        for _ in range(num_samples):
+            city = faker.city()
+            assert isinstance(city, str)
+            assert city in EnPkAddressProvider.cities
+
+    def test_administrative_unit(self, faker, num_samples):
+        for _ in range(num_samples):
+            state = faker.administrative_unit()
+            assert isinstance(state, str)
+            assert state in EnPkAddressProvider.states
+            assert faker.state() in EnPkAddressProvider.states
+
+    def test_states_are_current(self):
+        assert len(EnPkAddressProvider.states) == 7
+        assert "Federally Administered Tribal Areas" not in EnPkAddressProvider.states
+        assert len(EnPkAddressProvider.states_abbr) == len(EnPkAddressProvider.states)
+
+    def test_state_abbr(self, faker, num_samples):
+        for _ in range(num_samples):
+            assert faker.state_abbr() in EnPkAddressProvider.states_abbr
+
+    def test_postcode(self, faker, num_samples):
+        for _ in range(num_samples):
+            postcode = faker.postcode()
+            assert isinstance(postcode, str)
+            assert re.fullmatch(r"[1-9]\d{4}", postcode)
+
+    def test_secondary_address(self, faker, num_samples):
+        for _ in range(num_samples):
+            assert re.fullmatch(r"Flat [1-9]\d{2}|Floor [1-9]|Office [1-9]\d{2}", faker.secondary_address())
+
+    def test_street_name(self, faker, num_samples):
+        for _ in range(num_samples):
+            street_name = faker.street_name()
+            assert street_name.split(" ")[-1] in EnPkAddressProvider.street_suffixes
+
+    def test_address_ends_with_city_and_postcode(self, faker, num_samples):
+        for _ in range(num_samples):
+            address = faker.address()
+            city, postcode = address.rsplit(", ", 1)[1].rsplit(" ", 1)
+            assert city in EnPkAddressProvider.cities
+            assert re.fullmatch(r"[1-9]\d{4}", postcode)
 
 
 class TestEnUS:

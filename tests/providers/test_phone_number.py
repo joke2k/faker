@@ -287,6 +287,19 @@ class TestEnPh:
                 assert non_area2_match.group(1) in self.non_area2_landline_area_codes
 
 
+class TestEnPk:
+    """Test en_PK phone number provider methods"""
+
+    def test_phone_number(self, faker, num_samples):
+        pattern: Pattern = re.compile(
+            r"03[0-4]\d-\d{7}|03[0-4]\d{8}|\+923[0-4]\d{8}|0(?:21|42)-3\d{7}|0(?:51|41|91|61)-[1-9]\d{6}",
+        )
+        for _ in range(num_samples):
+            phone_number = faker.phone_number()
+            assert isinstance(phone_number, str)
+            assert pattern.fullmatch(phone_number)
+
+
 class TestEnUs:
     """Test En_US phone provider methods"""
 
