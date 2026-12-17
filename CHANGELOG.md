@@ -1,5 +1,10 @@
 ## Changelog
 
+### [v40.83.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.82.0...v40.83.0)
+
+* Add `faker-ja-extended` to community providers (#2555). Thanks @burnworks.
+* Generate provider docs in the Sphinx source directory (#2564). Thanks @sulaimwn.
+
 ### [v40.82.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.81.0...v40.82.0)
 
 * Generate valid mobile and landline numbers for `en_IN` (#2550). Thanks @DanShinde.
