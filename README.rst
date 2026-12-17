@@ -24,18 +24,18 @@ Compatibility
 
 ``Faker`` supports Python 3.10 and above. Older releases support these minimum Python versions:
 
-=====================  ======================
-``Faker`` version      Minimum Python version
-=====================  ======================
-``38.0.0`` and above   3.10
-``36.0.0`` - ``37.x``  3.9
-``19.0.0`` - ``35.x``  3.8
-``15.0.0`` - ``18.x``  3.7
-``5.0.0`` - ``14.x``   3.6
-``4.0.0`` - ``4.x``    3.5
-``2.0.4`` - ``3.0.1``  2.7 or 3.5
-``2.0.3`` and below    2.7 or 3.4
-=====================  ======================
+======================  =====================
+Minimum Python version  ``Faker`` version
+======================  =====================
+3.10                    ``38.0.0`` and above
+3.9                     ``36.0.0`` - ``37.x``
+3.8                     ``19.0.0`` - ``35.x``
+3.7                     ``15.0.0`` - ``18.x``
+3.6                     ``5.0.0`` - ``14.x``
+3.5                     ``4.0.0`` - ``4.x``
+2.7 or 3.5              ``2.0.4`` - ``3.0.1``
+2.7 or 3.4              ``2.0.3`` and below
+======================  =====================
 
 If you still need Python 2 compatibility, please install version ``3.0.1`` in the
 meantime, and please consider updating your codebase to support Python 3 so you can enjoy the
