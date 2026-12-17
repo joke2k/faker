@@ -703,7 +703,10 @@ class Provider(BaseProvider):
 
         With the list format the definition can be a list of records, to create
         a list within the structure data.  For literal entries within the list,
-        set the 'field_name' to None.
+        set the 'field_name' to None. An array element can also be a sequence
+        of records, representing an object with multiple fields. For example,
+        ``[('items', [(('name', 'name'), ('score', 'pyint'))])]`` produces an
+        array containing an object with both ``name`` and ``score`` fields.
 
         :param data_columns: specification for the data structure
         :type data_columns: dict
@@ -744,7 +747,10 @@ class Provider(BaseProvider):
                 if isinstance(definition, tuple):
                     entry[name] = process_list_structure(definition)
                 elif isinstance(definition, (list, set)):
-                    entry[name] = [process_list_structure([item]) for item in definition]
+                    entry[name] = [
+                        process_list_structure(item if not item or isinstance(item[0], (tuple, list)) else [item])
+                        for item in definition
+                    ]
                 else:
                     entry[name] = self._value_format_selection(definition, **kwargs)
             return entry
