@@ -1,5 +1,9 @@
 ## Changelog
 
+### [v40.77.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.76.0...v40.77.0)
+
+* Fix `es_AR` `name_female` and `name_male` raising `AttributeError` (#2540). Thanks @patrick-immometrica.
+
 ### [v40.76.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.75.0...v40.76.0)
 
 * Fix unique proxy failing on list, set and dict arguments (#2539). Thanks @patrick-immometrica.
