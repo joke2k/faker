@@ -1,4 +1,5 @@
 from .. import Provider as AddressProvider
+from ._admin_divisions import _CHILDREN_BY_PARENT
 
 
 class Provider(AddressProvider):
@@ -447,3 +448,13 @@ class Provider(AddressProvider):
 
     def district(self) -> str:
         return self.random_element(self.districts)
+
+    def address_with_admin_divisions(self) -> str:
+        """Generate a zh_CN address with a linked administrative prefix and a synthetic suffix."""
+        names = []
+        candidates = _CHILDREN_BY_PARENT[None]
+        while candidates:
+            code, name, _, _ = self.random_element(candidates)
+            names.append(name)
+            candidates = _CHILDREN_BY_PARENT.get(code, ())
+        return f"{''.join(names)}{self.street_address()} {self.postcode()}"
