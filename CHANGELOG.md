@@ -1,5 +1,9 @@
 ## Changelog
 
+### [v40.80.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.79.0...v40.80.0)
+
+* Fix words that mix Latin and Cyrillic letters in provider data (#2549). Thanks @bardrop.
+
 ### [v40.79.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.78.0...v40.79.0)
 
 * Use calendar ages for `zh_CN` SSN birth dates (#2547). Thanks @Tibefox.
