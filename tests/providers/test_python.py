@@ -12,6 +12,14 @@ import pytest
 from faker import Faker
 
 
+def test_pyset_filters_container_type_objects():
+    fake = Faker()
+    fake.seed_instance(0)
+    values = fake.pyset(nb_elements=20, variable_nb_elements=False, value_types=[list, int])
+    assert values
+    assert all(isinstance(value, int) for value in values)
+
+
 @pytest.mark.parametrize("object_type", (None, bool, str, float, int, tuple, set, list, Iterable, dict))
 def test_pyobject(
     object_type: Optional[
