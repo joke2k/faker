@@ -31,16 +31,20 @@ class Provider(SsnProvider):
     def vat_id(self) -> str:
         """
         :return: Swiss UID number
+
+        The check digit is the modulo 11 check digit of the first eight
+        digits with the weights 5, 4, 3, 2, 7, 6, 5, 4. A check digit of 11
+        becomes 0, and numbers whose check digit would be 10 are never
+        assigned, so another number is drawn.
+        See: https://www.bfs.admin.ch/en/enterprise-identification
         """
 
-        def _checksum(digits):
-            code = ["8", "6", "4", "2", "3", "5", "9", "7"]
-            remainder = 11 - (sum(map(lambda x, y: int(x) * int(y), code, digits)) % 11)
-            if remainder == 10:
-                return 0
-            elif remainder == 11:
-                return 5
-            return remainder
+        def _checksum(digits: str) -> int:
+            weights = (5, 4, 3, 2, 7, 6, 5, 4)
+            return 11 - (sum(int(digit) * weight for digit, weight in zip(digits, weights)) % 11)
 
-        vat_id: str = self.numerify("########")
-        return "CHE" + vat_id + str(_checksum(vat_id))
+        while True:
+            vat_id: str = self.numerify("########")
+            check_digit = _checksum(vat_id)
+            if check_digit != 10:
+                return "CHE" + vat_id + str(check_digit % 11)

@@ -27,7 +27,8 @@ class Provider(CompanyProvider):
             # determine the last digit to make it qualify the test
             control_number = 11 - sum_
             if control_number != 10:
-                digits.append(control_number)
+                # a remainder of 0 gives the check digit 0, not 11
+                digits.append(control_number % 11)
                 break
 
         digits = "".join([str(digit) for digit in digits])

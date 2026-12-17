@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 import pytest
 
+from faker import Faker
 from faker.providers.company.ar_DZ import Provider as ArDzCompanyProvider
 from faker.providers.company.az_AZ import Provider as AzAzCompanyProvider
 from faker.providers.company.de_AT import Provider as DeAtCompanyProvider
@@ -101,6 +102,30 @@ class TestDeCh:
         for _ in range(num_samples):
             company = faker.company()
             assert isinstance(company, str)
+
+
+class TestFrCh:
+    """Test fr_CH company provider methods"""
+
+    weights = (5, 4, 3, 2, 7, 6, 5, 4)
+
+    def test_ide(self):
+        fake = Faker("fr_CH")
+        Faker.seed(0)
+        for _ in range(100):
+            ide = fake.ide()
+            assert re.fullmatch(r"CHE-\d{3}\.\d{3}\.\d{3}", ide)
+            digits = ide[4:].replace(".", "")
+            check_digit = 11 - sum(int(d) * w for d, w in zip(digits, self.weights)) % 11
+            assert check_digit != 10
+            assert int(digits[8]) == check_digit % 11
+
+    def test_ide_check_digit_0(self):
+        """A weighted sum divisible by 11 gives the check digit 0."""
+        fake = Faker("fr_CH")
+        # 0*5 + 1*4 + 2*3 + 3*2 + 4*7 + 5*6 + 6*5 + 7*4 = 132 = 12 * 11
+        with patch.object(fake.random, "sample", return_value=[0, 1, 2, 3, 4, 5, 6, 7]):
+            assert fake.ide() == "CHE-012.345.670"
 
 
 class TestElGr:
