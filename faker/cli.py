@@ -200,8 +200,6 @@ examples:
         parser.add_argument(
             "-o",
             metavar="output",
-            type=argparse.FileType("w"),
-            default=sys.stdout,
             help="redirect output to a file",
         )
 
@@ -275,20 +273,34 @@ examples:
 
         seed_generator = random.Random(arguments.seed)
 
-        for _ in range(arguments.repeat):
-            print_doc(
-                arguments.fake,
-                arguments.fake_args,
-                lang=arguments.lang,
-                output=arguments.o,
-                seed=seed_generator.random(),
-                includes=arguments.include,
-            )
-            print(arguments.sep, file=arguments.o)
+        # argparse.FileType is deprecated since Python 3.14, so open the
+        # output file here instead. "-" still means stdout, as it did before.
+        if arguments.o is None or arguments.o == "-":
+            output: TextIO = sys.stdout
+        else:
+            try:
+                output = open(arguments.o, "w")
+            except OSError as e:
+                parser.error(f"can't open '{arguments.o}': {e}")
 
-            if not arguments.fake:
-                # repeat not supported for all docs
-                break
+        try:
+            for _ in range(arguments.repeat):
+                print_doc(
+                    arguments.fake,
+                    arguments.fake_args,
+                    lang=arguments.lang,
+                    output=output,
+                    seed=seed_generator.random(),
+                    includes=arguments.include,
+                )
+                print(arguments.sep, file=output)
+
+                if not arguments.fake:
+                    # repeat not supported for all docs
+                    break
+        finally:
+            if output is not sys.stdout:
+                output.close()
 
 
 def execute_from_command_line(argv: Optional[str] = None) -> None:
