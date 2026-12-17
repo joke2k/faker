@@ -1672,15 +1672,17 @@ class TestSvSE(unittest.TestCase):
     def test_vat_id(self):
         for _ in range(100):
             vat_id = self.fake.vat_id()
-            assert re.search(r"SE\d{12}", vat_id)
+            # Anchored: an unanchored search also matches a 14-digit value.
+            assert re.fullmatch(r"SE\d{12}", vat_id)
             assert int(vat_id[2]) in (1, 2, 3, 5, 6, 7, 8, 9)
-            assert int(vat_id[6:8]) >= 20
+            assert int(vat_id[4:6]) >= 20
+            assert self.ssn_checksum(vat_id[2:-2]) is True
 
     def test_org_and_vat_id(self):
         for _ in range(100):
             oid, vid = self.fake.org_and_vat_id()
-            assert oid.replace("-", "")[-10:] == vid[4:-2]
-            assert re.search(r"SE\d{12}", vid)
+            assert oid.replace("-", "")[-10:] == vid[2:-2]
+            assert re.fullmatch(r"SE\d{12}", vid)
 
 
 class TestThTH(unittest.TestCase):
