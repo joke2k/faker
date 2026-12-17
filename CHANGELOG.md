@@ -1,5 +1,9 @@
 ## Changelog
 
+### [v40.72.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.71.0...v40.72.0)
+
+* Fix MAC address first-octet upper bounds (#2505). Thanks @JackyHsu-X.
+
 ### [v40.71.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.70.0...v40.71.0)
 
 * Add automotive provider for `en_IN` (#2480). Thanks @ShriyansBharuka.
