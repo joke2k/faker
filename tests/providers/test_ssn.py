@@ -892,6 +892,16 @@ class TestEsMX:
             assert re.search(r"^[A-Z]{4}\d{6}[A-Z]{6}[0A]\d$", curp)
             assert mx_curp_checksum(curp[:-1]) == int(curp[-1])
 
+    def test_curp_uses_renapo_state_codes(self):
+        # QO is not a RENAPO code: Queretaro is QT, so validators such as
+        # stdnum.mx.curp rejected every CURP for that state.
+        from faker.providers.ssn.es_MX import STATES_RENAPO
+
+        assert "QT" in STATES_RENAPO
+        assert "QO" not in STATES_RENAPO
+        for _ in range(300):
+            assert self.fake.curp()[11:13] in STATES_RENAPO
+
     def test_rfc_natural(self):
         for _ in range(100):
             rfc = self.fake.rfc()
