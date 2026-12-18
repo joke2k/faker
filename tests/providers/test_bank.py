@@ -8,12 +8,14 @@ from stdnum import iban as iban_validator
 
 from faker.providers.bank import Provider as BankProvider
 from faker.providers.bank.az_AZ import Provider as AzAzBankProvider
+from faker.providers.bank.bn_BD import Provider as BnBdBankProvider
 from faker.providers.bank.cs_CZ import Provider as CsCZBankProvider
 from faker.providers.bank.da_DK import Provider as DaDkBankProvider
 from faker.providers.bank.de_CH import Provider as DeChBankProvider
 from faker.providers.bank.el_GR import Provider as ElGrBankProvider
 from faker.providers.bank.en_GB import Provider as EnGbBankProvider
 from faker.providers.bank.en_IE import Provider as EnIeBankProvider
+from faker.providers.bank.en_IN import Provider as EnInBankProvider
 from faker.providers.bank.en_PH import Provider as EnPhBankProvider
 from faker.providers.bank.es_AR import Provider as EsArBankProvider
 from faker.providers.bank.es_CO import Provider as EsCoBankProvider
@@ -66,6 +68,39 @@ class TestAzAz:
         for _ in range(num_samples):
             bank = faker.bank()
             assert bank in AzAzBankProvider.banks
+
+
+class TestBnBd:
+    """Test bn_BD bank provider"""
+
+    def test_bban(self, faker, num_samples):
+        for _ in range(num_samples):
+            assert re.fullmatch(r"[A-Z]{4}\d{9}", faker.bban())
+
+    def test_swift8_use_dataset(self, faker, num_samples):
+        for _ in range(num_samples):
+            code = faker.swift8(use_dataset=True)
+            assert len(code) == 8
+            assert code[:4] in BnBdBankProvider.swift_bank_codes
+            assert code[4:6] == BnBdBankProvider.country_code
+            assert code[6:8] in BnBdBankProvider.swift_location_codes
+
+    def test_swift11_use_dataset(self, faker, num_samples):
+        for _ in range(num_samples):
+            code = faker.swift11(use_dataset=True)
+            assert len(code) == 11
+            assert code[:4] in BnBdBankProvider.swift_bank_codes
+            assert code[4:6] == BnBdBankProvider.country_code
+            assert code[6:8] in BnBdBankProvider.swift_location_codes
+
+    def test_swift11_is_primary(self, faker, num_samples):
+        for _ in range(num_samples):
+            code = faker.swift11(primary=True, use_dataset=True)
+            assert len(code) == 11
+            assert code[:4] in BnBdBankProvider.swift_bank_codes
+            assert code[4:6] == BnBdBankProvider.country_code
+            assert code[6:8] in BnBdBankProvider.swift_location_codes
+            assert code[8:11] == "XXX"
 
 
 class TestBaseBankProvider:
@@ -212,6 +247,19 @@ class TestEnIn:
     def test_bank(self, faker, num_samples):
         for _ in range(num_samples):
             assert re.match(r"\D{7,25}", faker.bank())
+
+    def test_bank_country(self, faker):
+        assert faker.bank_country() == "IN"
+
+    def test_swift_uses_country_code(self, faker, num_samples):
+        for _ in range(num_samples):
+            assert faker.swift()[4:6] == "IN"
+
+    def test_swift_use_dataset(self, faker, num_samples):
+        for _ in range(num_samples):
+            swift = faker.swift(use_dataset=True)
+            assert swift[:4] in EnInBankProvider.swift_bank_codes
+            assert swift[4:6] == "IN"
 
 
 class TestEnPh:

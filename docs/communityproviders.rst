@@ -22,6 +22,10 @@ Here's a list of Providers written by the community:
 | Credit Score  | Fake credit score data    | `faker_credit_score`_            |
 |               | for testing purposes      |                                  |
 +---------------+---------------------------+----------------------------------+
+| CTI           | Cyber threat intelligence | `faker-cti`_                     |
+|               | data: STIX 2.1 objects,   |                                  |
+|               | MITRE ATT&CK, TLP, CVE.   |                                  |
++---------------+---------------------------+----------------------------------+
 | Datasets      | Build providers based     | `faker-datasets`_                |
 |               | on datasets               |                                  |
 +---------------+---------------------------+----------------------------------+
@@ -91,6 +95,17 @@ Here's a list of Providers written by the community:
 |               | themed data from popular  |                                  |
 |               | sci-fi universes          |                                  |
 +---------------+---------------------------+----------------------------------+
+| Japanese      | Real Japanese postal      | `faker-ja-extended`_             |
+|               | addresses, 140k+ surnames |                                  |
+|               | with readings, and tricky |                                  |
+|               | surname catalog.          |                                  |
++---------------+---------------------------+----------------------------------+
+| Vedic         | Fake data for Vedic       | `faker-vedic-astrology`_         |
+| Astrology     | (sidereal) astrology      |                                  |
+|               | birth charts: planets,    |                                  |
+|               | houses, signs,            |                                  |
+|               | nakshatras, retrograde    |                                  |
++---------------+---------------------------+----------------------------------+
 
 If you want to add your own provider to this list, please submit a Pull Request to our `repo`_.
 
@@ -110,6 +125,7 @@ In order to be included, your provider must satisfy these requirements:
 .. _faker_airtravel: https://pypi.org/project/faker_airtravel/
 .. _faker_biology: https://pypi.org/project/faker_biology/
 .. _faker_credit_score: https://pypi.org/project/faker-credit-score/
+.. _faker-cti: https://pypi.org/project/faker-cti/
 .. _faker-datasets: https://pypi.org/project/faker-datasets/
 .. _faker_education: https://pypi.org/project/faker_education/
 .. _faker-ecommerce-provider: https://pypi.org/project/faker-ecommerce-provider/
@@ -130,3 +146,5 @@ In order to be included, your provider must satisfy these requirements:
 .. _faker-security: https://pypi.org/project/faker-security/
 .. _faker_researcher_ids: https://pypi.org/project/faker-researcher-ids/
 .. _faker-galactic: https://pypi.org/project/faker-galactic/
+.. _faker-ja-extended: https://pypi.org/project/faker-ja-extended/
+.. _faker-vedic-astrology: https://pypi.org/project/faker-vedic-astrology-birth-chart/

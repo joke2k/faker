@@ -22,8 +22,22 @@ Faker is heavily inspired by `PHP Faker`_, `Perl Faker`_, and by `Ruby Faker`_.
 Compatibility
 -------------
 
-Starting from version ``4.0.0``, ``Faker`` dropped support for Python 2 and from version ``5.0.0``
-only supports Python 3.8 and above. If you still need Python 2 compatibility, please install version ``3.0.1`` in the
+``Faker`` supports Python 3.10 and above. Older releases support these minimum Python versions:
+
+======================  =====================
+Minimum Python version  ``Faker`` version
+======================  =====================
+3.10                    ``38.0.0`` and above
+3.9                     ``36.0.0`` - ``37.x``
+3.8                     ``19.0.0`` - ``35.x``
+3.7                     ``15.0.0`` - ``18.x``
+3.6                     ``5.0.0`` - ``14.x``
+3.5                     ``4.0.0`` - ``4.x``
+2.7 or 3.5              ``2.0.4`` - ``3.0.1``
+2.7 or 3.4              ``2.0.3`` and below
+======================  =====================
+
+If you still need Python 2 compatibility, please install version ``3.0.1`` in the
 meantime, and please consider updating your codebase to support Python 3 so you can enjoy the
 latest features ``Faker`` has to offer. Please see the `extended docs`_ for more details, especially
 if you are upgrading from version ``2.0.4`` and below as there might be breaking changes.

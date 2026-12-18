@@ -1789,6 +1789,12 @@ class TestIdId:
             assert isinstance(country, str)
             assert country in IdIdAddressProvider.countries
 
+    def test_postcode(self, faker, num_samples):
+        for _ in range(num_samples):
+            postcode = faker.postcode()
+            assert isinstance(postcode, str)
+            assert re.fullmatch(r"[1-9]\d{4}", postcode)
+
 
 class TestItIt:
     """Test it_IT address provider methods"""
@@ -1949,6 +1955,13 @@ class TestKoKr:
             postcode = faker.postcode()
             assert isinstance(postcode, str)
             assert re.fullmatch(r"\d{5}", postcode)
+
+    def test_postcode_prefix(self, faker, num_samples):
+        unassigned = {"00", "09", "19", "20", "60"}
+        for _ in range(num_samples):
+            prefix = faker.postcode()[:2]
+            assert "01" <= prefix <= "63"
+            assert prefix not in unassigned
 
     def test_city(self, faker, num_samples):
         for _ in range(num_samples):

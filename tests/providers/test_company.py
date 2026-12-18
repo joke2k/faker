@@ -11,6 +11,7 @@ from faker.providers.company.az_AZ import Provider as AzAzCompanyProvider
 from faker.providers.company.de_AT import Provider as DeAtCompanyProvider
 from faker.providers.company.de_CH import Provider as DeChCompanyProvider
 from faker.providers.company.el_GR import Provider as ElGrCompanyProvider
+from faker.providers.company.en_IN import Provider as EnInCompanyProvider
 from faker.providers.company.en_PH import Provider as EnPhCompanyProvider
 from faker.providers.company.es_ES import Provider as EsEsCompanyProvider
 from faker.providers.company.fil_PH import Provider as FilPhCompanyProvider
@@ -25,6 +26,7 @@ from faker.providers.company.nl_BE import Provider as NlBeCompanyProvider
 from faker.providers.company.nl_NL import Provider as NlNlCompanyProvider
 from faker.providers.company.pl_PL import Provider as PlPlCompanyProvider
 from faker.providers.company.pl_PL import company_vat_checksum, local_regon_checksum, regon_checksum
+from faker.providers.company.pt_BR import Provider as PtBrCompanyProvider
 from faker.providers.company.pt_BR import company_id_checksum
 from faker.providers.company.ro_RO import Provider as RoRoCompanyProvider
 from faker.providers.company.ru_RU import Provider as RuRuCompanyProvider
@@ -110,6 +112,22 @@ class TestElGr:
             suffix = faker.company_suffix()
             assert isinstance(suffix, str)
             assert suffix in ElGrCompanyProvider.company_suffixes
+
+
+class TestEnIn:
+    """Test en_IN company provider methods"""
+
+    def test_company_suffix(self, faker, num_samples):
+        for _ in range(num_samples):
+            suffix = faker.company_suffix()
+            assert isinstance(suffix, str)
+            assert suffix in EnInCompanyProvider.company_suffixes
+
+    def test_company(self, faker, num_samples):
+        for _ in range(num_samples):
+            company = faker.company()
+            assert isinstance(company, str)
+            assert "{{" not in company
 
 
 class TestEnPh:
@@ -483,6 +501,17 @@ class TestPtBr:
             assert re.fullmatch(r"\d{8}0001\d{2}", company_id)
             values = [ord(c) - 48 for c in company_id[:12]]
             assert company_id[12:] == "".join(str(d) for d in company_id_checksum(values))
+
+    def test_numeric_company_id_allows_repeated_digits(self, faker):
+        provider = PtBrCompanyProvider(generator=faker)
+        repeated_digits = [1, 8, 7, 8, 1, 2, 0, 3]
+
+        with patch.object(provider, "random_choices", return_value=repeated_digits) as random_choices:
+            company_id = provider.company_id()
+
+        random_choices.assert_called_once_with(range(10), length=8)
+        assert company_id[:12] == "187812030001"
+        assert company_id[12:] == "28"
 
     def test_company_id_alphanumeric(self, faker, num_samples):
         for _ in range(num_samples):

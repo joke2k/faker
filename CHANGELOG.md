@@ -1,5 +1,175 @@
 ## Changelog
 
+### [v40.83.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.82.0...v40.83.0)
+
+* Add `faker-ja-extended` to community providers (#2555). Thanks @burnworks.
+* Generate provider docs in the Sphinx source directory (#2564). Thanks @sulaimwn.
+
+### [v40.82.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.81.0...v40.82.0)
+
+* Generate valid mobile and landline numbers for `en_IN` (#2550). Thanks @DanShinde.
+* Use India's country code and SWIFT bank codes in `en_IN` bank provider (#2551). Thanks @DanShinde.
+* Add `en_IN` company provider (#2552). Thanks @DanShinde.
+* Add `en_IN` currency provider with Indian digit grouping (#2553). Thanks @DanShinde.
+* Add `en_IN` internet provider (#2554). Thanks @DanShinde.
+
+### [v40.81.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.80.0...v40.81.0)
+
+* Cache cumulative weights for weighted `random_elements` draws (#2562). Thanks @harmehak0173.
+
+### [v40.80.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.79.0...v40.80.0)
+
+* Fix words that mix Latin and Cyrillic letters in provider data (#2549). Thanks @bardrop.
+
+### [v40.79.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.78.0...v40.79.0)
+
+* Use calendar ages for `zh_CN` SSN birth dates (#2547). Thanks @Tibefox.
+
+### [v40.78.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.77.0...v40.78.0)
+
+* Generate `ko_KR` postcodes with assigned prefixes only (#2544). Thanks @wonjangcloud9.
+
+### [v40.77.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.76.0...v40.77.0)
+
+* Fix `es_AR` `name_female` and `name_male` raising `AttributeError` (#2540). Thanks @patrick-immometrica.
+
+### [v40.76.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.75.0...v40.76.0)
+
+* Fix unique proxy failing on list, set and dict arguments (#2539). Thanks @patrick-immometrica.
+
+### [v40.75.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.74.0...v40.75.0)
+
+* Fix `id_ID` postcodes starting with 0 (#2536). Thanks @insanrizky.
+* Fix `id_ID` license plates using invalid region codes and numbers (#2535). Thanks @insanrizky.
+* Add `id_ID` ssn provider for the Indonesian NIK (#2533). Thanks @insanrizky.
+* Fix `id_ID` phone numbers keeping the trunk prefix 0 after +62 (#2532). Thanks @insanrizky.
+
+### [v40.74.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.73.0...v40.74.0)
+
+* Keep current-period date and datetime providers within the period (#2531). Thanks @anticipate218.
+
+### [v40.73.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.72.0...v40.73.0)
+
+* Generate valid Aadhaar numbers for `en_IN` (#2526). Thanks @jayhemnani9910.
+
+### [v40.72.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.71.0...v40.72.0)
+
+* Fix MAC address first-octet upper bounds (#2505). Thanks @JackyHsu-X.
+
+### [v40.71.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.70.0...v40.71.0)
+
+* Add automotive provider for `en_IN` (#2480). Thanks @ShriyansBharuka.
+* Document the minimum Python version in the README (#2592). Thanks @harmehak0173.
+
+### [v40.70.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.69.0...v40.70.0)
+
+* Raise `AttributeError` for unsupported methods when using weights (#2523). Thanks @rahul05ranjan.
+
+### [v40.69.0 - 2026-12-02](https://github.com/joke2k/faker/compare/v40.68.0...v40.69.0)
+
+* Generate `cs_CZ` and `sk_SK` birth numbers with real dates (#2525). Thanks @jayhemnani9910.
+
+### [v40.68.0 - 2026-12-02](https://github.com/joke2k/faker/compare/v40.67.0...v40.68.0)
+
+* Put family name first for `zh_CN` credit card owner (#2522). Thanks @X6M-Work.
+
+### [v40.67.0 - 2026-12-02](https://github.com/joke2k/faker/compare/v40.66.0...v40.67.0)
+
+* Generate `nl_NL` VAT IDs that satisfy the mod 97 check (#2493). Thanks @simpleqt.
+
+### [v40.66.0 - 2026-12-02](https://github.com/joke2k/faker/compare/v40.65.0...v40.66.0)
+
+* Remove invalid `13` registration group from `es_ES` ISBN provider (#2476). Thanks @harmehak0173.
+
+### [v40.65.0 - 2026-12-02](https://github.com/joke2k/faker/compare/v40.64.0...v40.65.0)
+
+* Generate valid resident registration numbers in `ko_KR` `ssn()` (#2519). Thanks @b84330808.
+* Add `faker-vedic-astrology-birth-chart` to community providers (#2561). Thanks @abhishekagokhale.
+
+### [v40.64.0 - 2026-12-02](https://github.com/joke2k/faker/compare/v40.63.0...v40.64.0)
+
+* Reseed the shared `Random` in forked child processes (#2578). Thanks @msamoylov.
+* Generate CLI repeat seeds on demand (#2575). Thanks @huhuowo.
+
+### [v40.63.0 - 2026-11-20](https://github.com/joke2k/faker/compare/v40.62.0...v40.63.0)
+
+* Add `es_VE` SSN provider with cédula and RIF (#2514). Thanks @josephgedaly.
+
+### [v40.62.0 - 2026-11-20](https://github.com/joke2k/faker/compare/v40.61.0...v40.62.0)
+
+* Use `randbytes` for seeded `binary()` (#2542). Thanks @patrick-immometrica.
+* Don't copy list and str elements on every `random_elements` call (#2541). Thanks @patrick-immometrica.
+
+### [v40.61.0 - 2026-11-20](https://github.com/joke2k/faker/compare/v40.60.0...v40.61.0)
+
+* Add current mobile prefixes to `zh_CN` phone numbers (#2513). Thanks @DU8866-nice.
+
+### [v40.60.0 - 2026-11-20](https://github.com/joke2k/faker/compare/v40.59.0...v40.60.0)
+
+* Reject nonpositive `max_value` for positive `pyfloat` (#2510). Thanks @Jesse-njx.
+
+### [v40.59.0 - 2026-11-20](https://github.com/joke2k/faker/compare/v40.58.0...v40.59.0)
+
+* Use the current IANA names for five country timezones (#2503). Thanks @yu2971512385-ui.
+
+### [v40.58.0 - 2026-11-20](https://github.com/joke2k/faker/compare/v40.57.0...v40.58.0)
+
+* Fix unique `random_elements` on `OrderedDict` with zero or unused weights (#2501). Thanks @ekanshul.
+* Fix typo in release process docs and comments (#2545). Thanks @ninglinLiu.
+
+### [v40.57.0 - 2026-11-20](https://github.com/joke2k/faker/compare/v40.56.0...v40.57.0)
+
+* Fix: use the seeded generator in `passport`, `es_MX`, `sv_SE`, `el_GR`, `th_TH` and `uk_UA` providers (#2496). Thanks @vidigoat.
+
+### [v40.56.0 - 2026-11-20](https://github.com/joke2k/faker/compare/v40.55.0...v40.56.0)
+
+* Fix: route `es_ES` `nie`, `nif`, `cif` and `nuss` through the seeded generator (#2494). Thanks @simpleqt.
+
+### [v40.55.0 - 2026-11-20](https://github.com/joke2k/faker/compare/v40.54.0...v40.55.0)
+
+* Add `es_AR` ssn provider with DNI, CUIL and CUIT (#2491). Thanks @eOrrego.
+
+### [v40.54.0 - 2026-11-10](https://github.com/joke2k/faker/compare/v40.53.0...v40.54.0)
+
+* Fix: `bn_BD` `swift_bank_codes` and `swift11` length (#2490). Thanks @feiiiiii5.
+
+### [v40.53.0 - 2026-11-10](https://github.com/joke2k/faker/compare/v40.52.0...v40.53.0)
+
+* Fix: allow the digit 9 in the first eight positions of an `en_CA` SIN (#2488). Thanks @Sreekant13.
+
+### [v40.52.0 - 2026-11-09](https://github.com/joke2k/faker/compare/v40.51.0...v40.52.0)
+
+* Fix: generate valid `it_IT` VAT IDs in `vat_id()` (#2482). Thanks @divya0792.
+
+### [v40.51.0 - 2026-11-09](https://github.com/joke2k/faker/compare/v40.50.0...v40.51.0)
+
+* Fix: reject non-positive precision in `time_series` (#2484). Thanks @yuefdev.
+
+### [v40.50.0 - 2026-11-09](https://github.com/joke2k/faker/compare/v40.49.0...v40.50.0)
+
+* Fix: avoid random offsets for equal parsed `date_time_between` bounds (#2479). Thanks @FanWu-ai.
+* Docs: add `faker-cti` to community providers (#2492). Thanks @mariot.
+
+### [v40.49.0 - 2026-11-09](https://github.com/joke2k/faker/compare/v40.48.0...v40.49.0)
+
+* Fix: respect zero fractional digits for positive `pyfloat` fallback (#2473). Thanks @FanWu-ai.
+
+### [v40.48.0 - 2026-11-09](https://github.com/joke2k/faker/compare/v40.47.0...v40.48.0)
+
+* Fix: generate valid `bg_BG` VAT check digits (#2471). Thanks @feiiiiii5.
+
+### [v40.47.0 - 2026-11-09](https://github.com/joke2k/faker/compare/v40.46.0...v40.47.0)
+
+* Fix: pass `tzinfo` through when resolving relative `date_time_between_dates` bounds (#2470). Thanks @feiiiiii5.
+
+### [v40.46.0 - 2026-11-09](https://github.com/joke2k/faker/compare/v40.45.0...v40.46.0)
+
+* Fix: allow repeated digits in numeric `pt_BR` CNPJ roots (#2446). Thanks @liuyaohui666.
+
+### [v40.45.0 - 2026-11-09](https://github.com/joke2k/faker/compare/v40.44.0...v40.45.0)
+
+* Update the base currency list to current ISO 4217 (#2489). Thanks @yu2971512385-ui.
+
 ### [v40.44.0 - 2026-10-28](https://github.com/joke2k/faker/compare/v40.43.0...v40.44.0)
 
 * Fix: allow repeated digits in `pt_BR` CPF and RG generators (#2457). Thanks @Sreekant13.

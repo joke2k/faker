@@ -1,3 +1,4 @@
+import os
 import random as random_module
 import re
 
@@ -189,3 +190,19 @@ class Generator:
             formatted = str(self.format(formatter))
 
         return "".join(formatted)
+
+
+def _reseed_after_fork() -> None:
+    """Give a forked child its own sequence, unless a fixed seed was chosen.
+
+    A child inherits the shared Random's state, so every child of a fork-based
+    pool (multiprocessing, Celery prefork, gunicorn) would produce the same
+    values. The standard library reseeds its own module-level Random the same
+    way.
+    """
+    if Generator._global_seed is Sentinel or Generator._global_seed is None:
+        random.seed()
+
+
+if hasattr(os, "register_at_fork"):
+    os.register_at_fork(after_in_child=_reseed_after_fork)

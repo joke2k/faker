@@ -10,7 +10,12 @@ from unittest import mock
 import freezegun
 import pytest
 
+from stdnum.ar import cuit as ar_cuit
+from stdnum.bg import vat as bg_vat
 from stdnum.gb import vat as gb_vat
+from stdnum.kr import rrn as kr_rrn
+from stdnum.ve.rif import calc_check_digit as ve_rif_stdnum_check_digit
+from stdnum.ve.rif import is_valid as ve_rif_is_valid
 from validators.i18n.es import es_cif as is_cif
 from validators.i18n.es import es_nie as is_nie
 from validators.i18n.es import es_nif as is_nif
@@ -20,16 +25,20 @@ from faker.providers.ssn.el_GR import tin_checksum as gr_tin_checksum
 from faker.providers.ssn.en_CA import checksum as ca_checksum
 from faker.providers.ssn.en_GB import Provider as en_GB_Provider
 from faker.providers.ssn.en_IN import calculate_gstin_checksum
+from faker.providers.ssn.es_AR import cuit_check_digit, cuit_with_check_digit
 from faker.providers.ssn.es_CL import rut_check_digit as cl_rut_checksum
 from faker.providers.ssn.es_CO import nit_check_digit
 from faker.providers.ssn.es_MX import curp_checksum as mx_curp_checksum
 from faker.providers.ssn.es_MX import ssn_checksum as mx_ssn_checksum
+from faker.providers.ssn.es_VE import rif_check_digit as ve_rif_check_digit
 from faker.providers.ssn.et_EE import checksum as et_checksum
 from faker.providers.ssn.fi_FI import Provider as fi_Provider
 from faker.providers.ssn.fr_FR import Provider as fr_Provider
 from faker.providers.ssn.fr_FR import calculate_checksum as fr_calculate_checksum
 from faker.providers.ssn.hr_HR import checksum as hr_checksum
+from faker.providers.ssn.id_ID import Provider as id_Provider
 from faker.providers.ssn.it_IT import checksum as it_checksum
+from faker.providers.ssn.ko_KR import checksum as ko_checksum
 from faker.providers.ssn.lv_LV import Provider as lv_Provider
 from faker.providers.ssn.mk_MK import Provider as MkMKSsnProvider
 from faker.providers.ssn.no_NO import Provider as no_Provider
@@ -42,7 +51,7 @@ from faker.providers.ssn.ro_RO import vat_checksum as ro_vat_checksum
 from faker.providers.ssn.sr_BA import calculate_checksum as sr_ba_calculate_checksum
 from faker.providers.ssn.uk_UA import Provider as uk_Provider
 from faker.providers.ssn.zh_TW import checksum as tw_checksum
-from faker.utils.checksums import luhn_checksum
+from faker.utils.checksums import calculate_verhoeff, luhn_checksum
 
 
 class TestArDz(unittest.TestCase):
@@ -92,6 +101,12 @@ class TestBgBG(unittest.TestCase):
         for _ in range(100):
             assert re.search(r"^BG\d{9,10}$", self.fake.vat_id())
 
+    def test_vat_id_checksum(self):
+        for _ in range(200):
+            vat_id = self.fake.vat_id()
+            assert re.search(r"^BG\d{9,10}$", vat_id)
+            assert bg_vat.validate(vat_id) == vat_id[2:]
+
 
 class TestCsCZ(unittest.TestCase):
     def setUp(self):
@@ -103,11 +118,13 @@ class TestCsCZ(unittest.TestCase):
             assert re.search(r"^CZ\d{8,10}$", self.fake.vat_id())
 
     def test_birth_number(self):
-        for _ in range(100):
+        for _ in range(2000):
             birth_number = self.fake.birth_number()
             assert len(birth_number) in [10, 11]
             assert birth_number[6] == "/"
             assert int(birth_number.replace("/", "")) % 11 == 0
+            month = int(birth_number[2:4])
+            datetime(2000 + int(birth_number[:2]), month - 50 if month > 50 else month, int(birth_number[4:6]))
 
 
 class TestDeAT(unittest.TestCase):
@@ -230,6 +247,24 @@ class TestEnCA(unittest.TestCase):
             assert sin.replace(" ", "").isdigit()
             assert ca_checksum(sin) == int(sin[-1])
 
+    def test_ssn_covers_every_digit_and_stays_valid(self):
+        # Regression (#2487): the non-leading positions excluded the digit 9
+        # and were forced distinct (drawn without replacement from range(9)),
+        # so a 9 could never appear and digits never repeated. A real SIN may
+        # carry a 9 and repeat digits; every generated SIN must stay
+        # checksum-valid. (The leading digit stays in the 1-7 series per
+        # #2467 -- test_ssn_leading_digit_is_a_personal_series covers that.)
+        Faker.seed(0)
+        seen = set()
+        for _ in range(500):
+            sin = self.fake.ssn()
+            assert ca_checksum(sin) == int(sin[-1])
+            seen.update(int(c) for c in sin.replace(" ", "")[:8])
+        # The 9 and every other digit are now reachable in the non-leading
+        # positions; the old code could only ever yield {0..8} distinct.
+        assert 9 in seen
+        assert seen == set(range(10))
+
     def test_ssn_leading_digit_is_a_personal_series(self):
         # The leading digit says which series the SIN was issued in. 1-7 are the
         # provincial series; 8 is reserved for business numbers and 0 for CRA
@@ -304,9 +339,17 @@ class TestEnIn(unittest.TestCase):
         for aadhar_id in self.aadhaar_ids:
             assert aadhar_id[0] != "0"
 
-    def test_valid_luhn(self):
+    def test_valid_verhoeff(self):
         for aadhaar_id in self.aadhaar_ids:
-            assert luhn_checksum(aadhaar_id) == 0
+            assert calculate_verhoeff(aadhaar_id[:-1]) == int(aadhaar_id[-1])
+
+    def test_calculate_verhoeff_known_values(self):
+        assert calculate_verhoeff("236") == 3
+        assert calculate_verhoeff("23456789012") == 4
+
+    def test_first_digit_not_one(self):
+        for aadhaar_id in self.aadhaar_ids:
+            assert aadhaar_id[0] != "1"
 
     def test_pan(self):
         for _ in range(100):
@@ -662,6 +705,51 @@ class TestEnUS(unittest.TestCase):
             self.fake.ssn(taxpayer_identification_number_type="ssn")
 
 
+class TestEsAR(unittest.TestCase):
+    def setUp(self):
+        self.fake = Faker("es_AR")
+        Faker.seed(0)
+
+    def test_dni(self):
+        for _ in range(100):
+            assert re.fullmatch(r"[1-9]\d{6,7}", self.fake.dni())
+
+    def test_cuil(self):
+        for _ in range(100):
+            cuil = self.fake.cuil()
+            assert re.fullmatch(r"(20|23|27)-\d{8}-\d", cuil)
+            assert ar_cuit.is_valid(cuil)
+
+    def test_company_cuit(self):
+        for _ in range(100):
+            cuit = self.fake.company_cuit()
+            assert re.fullmatch(r"(30|33)-\d{8}-\d", cuit)
+            assert ar_cuit.is_valid(cuit)
+
+    def test_cuit(self):
+        prefixes = set()
+        for _ in range(100):
+            cuit = self.fake.cuit()
+            assert re.fullmatch(r"(20|23|27|30|33)-\d{8}-\d", cuit)
+            assert ar_cuit.is_valid(cuit)
+            prefixes.add(cuit[0])
+        assert prefixes == {"2", "3"}
+
+    def test_ssn_and_vat_id(self):
+        assert ar_cuit.is_valid(self.fake.ssn())
+        assert ar_cuit.is_valid(self.fake.vat_id())
+
+    def test_cuit_check_digit(self):
+        assert cuit_check_digit("2017254359") == 7
+        assert cuit_check_digit("3050001091") == 2
+        assert cuit_check_digit("2010000005") == 10
+
+    def test_check_digit_10_uses_fallback_prefix(self):
+        assert cuit_with_check_digit("20", 10000005, "23") == "23-10000005-9"
+        assert cuit_with_check_digit("27", 10000002, "23") == "23-10000002-4"
+        assert cuit_with_check_digit("30", 10000008, "33") == "33-10000008-9"
+
+
 class TestEsCL(unittest.TestCase):
     def setUp(self):
         self.fake = Faker("es_CL")
@@ -767,6 +855,15 @@ class TestEsES(unittest.TestCase):
             assert isinstance(nuss, str)
             assert 11 == len(nuss)
 
+    def test_doi_methods_are_seeded(self):
+        # nie/nif/cif/nuss must honour Faker.seed() like every other method
+        def sample():
+            Faker.seed(1234)
+            fake = Faker("es_ES")
+            return [fake.nie(), fake.nif(), fake.cif(), fake.nuss(), fake.nuss(company=True)]
+
+        assert sample() == sample()
+
 
 class TestEsCA(TestEsES):
     def setUp(self):
@@ -828,6 +925,72 @@ class TestEsMX:
     def test_elector_code_unsupported_gender(self):
         with pytest.raises(ValueError, match="Gender must be"):
             self.fake.elector_code("Z")
+
+
+class TestEsVE(unittest.TestCase):
+    def setUp(self):
+        self.fake = Faker("es_VE")
+        Faker.seed(0)
+
+    def test_cedula(self):
+        for cedula_type, minimum, maximum in (
+            ("V", 1_000_000, 35_999_999),
+            ("E", 80_000_000, 99_999_999),
+        ):
+            for _ in range(100):
+                cedula_type_result, number = self.fake.cedula(cedula_type=cedula_type).split("-")
+                assert cedula_type_result == cedula_type
+                assert minimum <= int(number) <= maximum
+
+    def test_cedula_invalid_type(self):
+        with pytest.raises(ValueError):
+            self.fake.cedula(cedula_type="X")
+
+    def test_ssn(self):
+        for _ in range(100):
+            cedula_type, number = self.fake.ssn().split("-")
+            assert cedula_type in ("V", "E")
+            if cedula_type == "V":
+                assert 1_000_000 <= int(number) <= 35_999_999
+            else:
+                assert 80_000_000 <= int(number) <= 99_999_999
+
+    def test_rif(self):
+        rif_pattern = re.compile(r"^[VEJPG]-\d{8}-\d$")
+        for rif_type in ("V", "E", "J", "P", "G"):
+            for _ in range(100):
+                rif = self.fake.rif(rif_type=rif_type)
+                assert rif_pattern.fullmatch(rif)
+                assert rif.startswith(f"{rif_type}-")
+                assert ve_rif_is_valid(rif), rif
+
+    def test_rif_without_type(self):
+        rif_pattern = re.compile(r"^[VEJPG]-\d{8}-\d$")
+        for _ in range(1000):
+            rif = self.fake.rif()
+            assert rif_pattern.fullmatch(rif)
+            assert ve_rif_is_valid(rif), rif
+
+    def test_rif_invalid_type(self):
+        with pytest.raises(ValueError):
+            self.fake.rif(rif_type="X")
+
+    def test_vat_id(self):
+        for _ in range(100):
+            vat_id = self.fake.vat_id()
+            assert re.fullmatch(r"^J-\d{8}-\d$", vat_id)
+            assert ve_rif_is_valid(vat_id), vat_id
+
+    def test_rif_check_digit(self):
+        assert ve_rif_check_digit("J", "40123456") == "9"
+        for letter in ("V", "E", "J", "P", "G"):
+            for digits in ("00000000", "12345678", "99999999"):
+                assert ve_rif_check_digit(letter, digits) == ve_rif_stdnum_check_digit(f"{letter}{digits}")
+        with pytest.raises(ValueError):
+            ve_rif_check_digit("X", "40123456")
+        for digits in ("1234567", "1234567A"):
+            with pytest.raises(ValueError):
+                ve_rif_check_digit("J", digits)
 
 
 class TestEtEE(unittest.TestCase):
@@ -1056,6 +1219,50 @@ class TestHuHU(unittest.TestCase):
             assert re.search(r"^HU\d{8}$", self.fake.vat_id())
 
 
+class TestIdID(unittest.TestCase):
+    num_sample_runs = 1000
+
+    def setUp(self):
+        self.fake = Faker("id_ID")
+        Faker.seed(0)
+        self.nik_pattern: Pattern = re.compile(r"^\d{16}$")
+
+    def _birth_date(self, nik: str, female: bool) -> Tuple[int, int, int]:
+        day = int(nik[6:8]) - (40 if female else 0)
+        month = int(nik[8:10])
+        year = int(nik[10:12])
+        return day, month, year
+
+    def test_ssn(self):
+        for _ in range(self.num_sample_runs):
+            nik = self.fake.ssn()
+            assert self.nik_pattern.match(nik)
+            assert nik[:2] in id_Provider.province_codes
+            assert nik[2:4] != "00"
+            assert nik[4:6] != "00"
+            assert nik[12:] != "0000"
+
+    def test_ssn_gender(self):
+        for _ in range(self.num_sample_runs):
+            male = self.fake.ssn(gender="M")
+            female = self.fake.ssn(gender="F")
+            assert 1 <= int(male[6:8]) <= 31
+            assert 41 <= int(female[6:8]) <= 71
+
+    @freezegun.freeze_time("2026-06-15")
+    def test_ssn_birth_date(self):
+        for _ in range(self.num_sample_runs):
+            for gender in ("M", "F"):
+                nik = self.fake.ssn(min_age=20, max_age=30, gender=gender)
+                day, month, year = self._birth_date(nik, female=gender == "F")
+                birth_date = datetime(1900 + year if year > 26 else 2000 + year, month, day)
+                assert datetime(1995, 6, 15) <= birth_date <= datetime(2006, 6, 15)
+
+    def test_ssn_invalid_gender(self):
+        with pytest.raises(ValueError):
+            self.fake.ssn(gender="X")
+
+
 class TestItIT(unittest.TestCase):
     def setUp(self):
         self.fake = Faker("it_IT")
@@ -1070,7 +1277,13 @@ class TestItIT(unittest.TestCase):
 
     def test_vat_id(self):
         for _ in range(100):
-            assert re.search(r"^IT\d{11}$", self.fake.vat_id())
+            vat_id = self.fake.vat_id()
+            assert re.search(r"^IT\d{11}$", vat_id)
+            # the last digit is a Luhn check digit over the first ten digits
+            assert luhn_checksum(int(vat_id[2:])) == 0
+            # digits 8-10 identify a valid VAT office
+            office = int(vat_id[9:12])
+            assert 1 <= office <= 100 or office in (120, 121, 888, 999)
 
     def test_ssn(self):
         for _ in range(100):
@@ -1085,6 +1298,33 @@ class TestItIT(unittest.TestCase):
         ssn = generator.ssn()
         self.assertEqual(len(ssn), 16)
         self.assertEqual(ssn[:3], "FOA")
+
+
+class TestKoKR(unittest.TestCase):
+    num_sample_runs = 1000
+
+    def setUp(self):
+        self.fake = Faker("ko_KR")
+        Faker.seed(0)
+        self.samples = [self.fake.ssn() for _ in range(self.num_sample_runs)]
+
+    def test_checksum(self):
+        assert ko_checksum("971013901990") == 2
+
+    def test_ssn_format(self):
+        for sample in self.samples:
+            assert re.fullmatch(r"\d{6}-\d{7}", sample)
+
+    def test_ssn_is_valid(self):
+        for sample in self.samples:
+            kr_rrn.validate(sample)
+
+    def test_ssn_century_digit(self):
+        assert {sample[7] for sample in self.samples} == {"1", "2", "3", "4"}
+
+        this_year = datetime.now().year
+        for sample in self.samples:
+            assert this_year - 116 <= kr_rrn.get_birth_date(sample).year <= this_year
 
 
 class TestLvLV(unittest.TestCase):
@@ -1155,7 +1395,10 @@ class TestNlNL(unittest.TestCase):
 
     def test_vat_id(self):
         for _ in range(100):
-            assert re.search(r"^NL\d{9}B\d{2}$", self.fake.vat_id())
+            vat_id = self.fake.vat_id()
+            assert re.search(r"^NL\d{9}B\d{2}$", vat_id)
+            # Dutch BTW-nummers require the 9 digits to be divisible by 97
+            assert int(vat_id[2:11]) % 97 == 0
 
 
 class TestNoNO(unittest.TestCase):
@@ -1354,11 +1597,13 @@ class TestSkSK(unittest.TestCase):
             assert re.search(r"^SK\d{10}$", self.fake.vat_id())
 
     def test_birth_number(self):
-        for _ in range(100):
+        for _ in range(2000):
             birth_number = self.fake.birth_number()
             assert len(birth_number) in [10, 11]
             assert birth_number[6] == "/"
             assert int(birth_number.replace("/", "")) % 11 == 0
+            month = int(birth_number[2:4])
+            datetime(2000 + int(birth_number[:2]), month - 50 if month > 50 else month, int(birth_number[4:6]))
 
 
 class TestSrBA(unittest.TestCase):
@@ -1576,6 +1821,11 @@ class TestZhCN(unittest.TestCase):
         for _ in range(100):
             ssn = self.fake.ssn()
             assert len(ssn) == 18
+
+    @freezegun.freeze_time("2025-03-01")
+    def test_zh_CN_ssn_exact_age(self):
+        ssn = self.fake.ssn(min_age=18, max_age=18)
+        assert "20060301" < ssn[6:14] <= "20070301"
 
     def test_zh_CN_ssn_invalid_gender_passed(self):
         with pytest.raises(ValueError):

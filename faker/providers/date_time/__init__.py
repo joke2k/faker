@@ -756,7 +756,7 @@ class Provider(BaseProvider):
             capital="Jerusalem",
         ),
         Country(
-            timezones=["Asia/Calcutta"],
+            timezones=["Asia/Kolkata"],
             alpha_2_code="IN",
             alpha_3_code="IND",
             continent="Asia",
@@ -836,7 +836,7 @@ class Provider(BaseProvider):
             capital="Bishkek",
         ),
         Country(
-            timezones=["Pacific/Tarawa", "Pacific/Enderbury", "Pacific/Kiritimati"],
+            timezones=["Pacific/Tarawa", "Pacific/Kanton", "Pacific/Kiritimati"],
             alpha_2_code="KI",
             alpha_3_code="KIR",
             continent="Oceania",
@@ -964,7 +964,7 @@ class Provider(BaseProvider):
             capital="Bamako",
         ),
         Country(
-            timezones=["Asia/Rangoon"],
+            timezones=["Asia/Yangon"],
             alpha_2_code="MM",
             alpha_3_code="MMR",
             continent="Asia",
@@ -1101,7 +1101,7 @@ class Provider(BaseProvider):
             capital="Oslo",
         ),
         Country(
-            timezones=["Asia/Katmandu"],
+            timezones=["Asia/Kathmandu"],
             alpha_2_code="NP",
             alpha_3_code="NPL",
             continent="Asia",
@@ -1540,7 +1540,7 @@ class Provider(BaseProvider):
             capital="Caracas",
         ),
         Country(
-            timezones=["Asia/Saigon"],
+            timezones=["Asia/Ho_Chi_Minh"],
             alpha_2_code="VN",
             alpha_3_code="VNM",
             continent="Asia",
@@ -2102,7 +2102,9 @@ class Provider(BaseProvider):
         """
         start_date = self._parse_date_time(start_date, tzinfo=tzinfo)
         end_date = self._parse_date_time(end_date, tzinfo=tzinfo)
-        if end_date - start_date <= 1:
+        if end_date == start_date:
+            ts: float = start_date
+        elif end_date - start_date <= 1:
             ts = start_date + self.generator.random.random()
         else:
             ts = self._rand_seconds(start_date, end_date)
@@ -2202,10 +2204,12 @@ class Provider(BaseProvider):
         datetime_start_ = (
             datetime_to_timestamp(datetime.now(tzinfo))
             if datetime_start is None
-            else self._parse_date_time(datetime_start)
+            else self._parse_date_time(datetime_start, tzinfo=tzinfo)
         )
         datetime_end_ = (
-            datetime_to_timestamp(datetime.now(tzinfo)) if datetime_end is None else self._parse_date_time(datetime_end)
+            datetime_to_timestamp(datetime.now(tzinfo))
+            if datetime_end is None
+            else self._parse_date_time(datetime_end, tzinfo=tzinfo)
         )
 
         timestamp = self._rand_seconds(datetime_start_, datetime_end_)
@@ -2258,12 +2262,14 @@ class Provider(BaseProvider):
         """
         now = datetime.now(tzinfo)
         this_century_start = datetime(now.year - (now.year % 100), 1, 1, tzinfo=tzinfo)
-        next_century_start = datetime(min(this_century_start.year + 100, MAXYEAR), 1, 1, tzinfo=tzinfo)
+        this_century_end = datetime(min(this_century_start.year + 100, MAXYEAR), 1, 1, tzinfo=tzinfo) - timedelta(
+            seconds=1
+        )
 
         if before_now and after_now:
-            return self.date_time_between_dates(this_century_start, next_century_start, tzinfo)
+            return self.date_time_between_dates(this_century_start, this_century_end, tzinfo)
         elif not before_now and after_now:
-            return self.date_time_between_dates(now, next_century_start, tzinfo)
+            return self.date_time_between_dates(now, this_century_end, tzinfo)
         elif not after_now and before_now:
             return self.date_time_between_dates(this_century_start, now, tzinfo)
         else:
@@ -2287,12 +2293,14 @@ class Provider(BaseProvider):
         """
         now = datetime.now(tzinfo)
         this_decade_start = datetime(now.year - (now.year % 10), 1, 1, tzinfo=tzinfo)
-        next_decade_start = datetime(min(this_decade_start.year + 10, MAXYEAR), 1, 1, tzinfo=tzinfo)
+        this_decade_end = datetime(min(this_decade_start.year + 10, MAXYEAR), 1, 1, tzinfo=tzinfo) - timedelta(
+            seconds=1
+        )
 
         if before_now and after_now:
-            return self.date_time_between_dates(this_decade_start, next_decade_start, tzinfo)
+            return self.date_time_between_dates(this_decade_start, this_decade_end, tzinfo)
         elif not before_now and after_now:
-            return self.date_time_between_dates(now, next_decade_start, tzinfo)
+            return self.date_time_between_dates(now, this_decade_end, tzinfo)
         elif not after_now and before_now:
             return self.date_time_between_dates(this_decade_start, now, tzinfo)
         else:
@@ -2316,12 +2324,12 @@ class Provider(BaseProvider):
         """
         now = datetime.now(tzinfo)
         this_year_start = now.replace(month=1, day=1, hour=0, minute=0, second=0, microsecond=0)
-        next_year_start = datetime(now.year + 1, 1, 1, tzinfo=tzinfo)
+        this_year_end = datetime(now.year + 1, 1, 1, tzinfo=tzinfo) - timedelta(seconds=1)
 
         if before_now and after_now:
-            return self.date_time_between_dates(this_year_start, next_year_start, tzinfo)
+            return self.date_time_between_dates(this_year_start, this_year_end, tzinfo)
         elif not before_now and after_now:
-            return self.date_time_between_dates(now, next_year_start, tzinfo)
+            return self.date_time_between_dates(now, this_year_end, tzinfo)
         elif not after_now and before_now:
             return self.date_time_between_dates(this_year_start, now, tzinfo)
         else:
@@ -2345,12 +2353,12 @@ class Provider(BaseProvider):
         """
         now = datetime.now(tzinfo)
         this_month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-        next_month_start = _get_next_month_start(this_month_start)
+        this_month_end = _get_next_month_start(this_month_start) - timedelta(seconds=1)
 
         if before_now and after_now:
-            return self.date_time_between_dates(this_month_start, next_month_start, tzinfo)
+            return self.date_time_between_dates(this_month_start, this_month_end, tzinfo)
         elif not before_now and after_now:
-            return self.date_time_between_dates(now, next_month_start, tzinfo)
+            return self.date_time_between_dates(now, this_month_end, tzinfo)
         elif not after_now and before_now:
             return self.date_time_between_dates(this_month_start, now, tzinfo)
         else:
@@ -2368,12 +2376,12 @@ class Provider(BaseProvider):
         """
         today = dtdate.today()
         this_century_start = dtdate(today.year - (today.year % 100), 1, 1)
-        next_century_start = dtdate(this_century_start.year + 100, 1, 1)
+        this_century_end = datetime(this_century_start.year + 100, 1, 1) - timedelta(seconds=1)
 
         if before_today and after_today:
-            return self.date_between_dates(this_century_start, next_century_start)
+            return self.date_between_dates(this_century_start, this_century_end)
         elif not before_today and after_today:
-            return self.date_between_dates(today, next_century_start)
+            return self.date_between_dates(today, this_century_end)
         elif not after_today and before_today:
             return self.date_between_dates(this_century_start, today)
         else:
@@ -2391,12 +2399,12 @@ class Provider(BaseProvider):
         """
         today = dtdate.today()
         this_decade_start = dtdate(today.year - (today.year % 10), 1, 1)
-        next_decade_start = dtdate(this_decade_start.year + 10, 1, 1)
+        this_decade_end = datetime(this_decade_start.year + 10, 1, 1) - timedelta(seconds=1)
 
         if before_today and after_today:
-            return self.date_between_dates(this_decade_start, next_decade_start)
+            return self.date_between_dates(this_decade_start, this_decade_end)
         elif not before_today and after_today:
-            return self.date_between_dates(today, next_decade_start)
+            return self.date_between_dates(today, this_decade_end)
         elif not after_today and before_today:
             return self.date_between_dates(this_decade_start, today)
         else:
@@ -2414,12 +2422,12 @@ class Provider(BaseProvider):
         """
         today = dtdate.today()
         this_year_start = today.replace(month=1, day=1)
-        next_year_start = dtdate(today.year + 1, 1, 1)
+        this_year_end = datetime(today.year + 1, 1, 1) - timedelta(seconds=1)
 
         if before_today and after_today:
-            return self.date_between_dates(this_year_start, next_year_start)
+            return self.date_between_dates(this_year_start, this_year_end)
         elif not before_today and after_today:
-            return self.date_between_dates(today, next_year_start)
+            return self.date_between_dates(today, this_year_end)
         elif not after_today and before_today:
             return self.date_between_dates(this_year_start, today)
         else:
@@ -2437,12 +2445,14 @@ class Provider(BaseProvider):
         """
         today = dtdate.today()
         this_month_start = today.replace(day=1)
-        next_month_start = _get_next_month_start(this_month_start)
+        this_month_end = datetime.combine(_get_next_month_start(this_month_start), datetime.min.time()) - timedelta(
+            seconds=1
+        )
 
         if before_today and after_today:
-            return self.date_between_dates(this_month_start, next_month_start)
+            return self.date_between_dates(this_month_start, this_month_end)
         elif not before_today and after_today:
-            return self.date_between_dates(today, next_month_start)
+            return self.date_between_dates(today, this_month_end)
         elif not after_today and before_today:
             return self.date_between_dates(this_month_start, today)
         else:
@@ -2465,7 +2475,7 @@ class Provider(BaseProvider):
         :param start_date: A ``DateParseType``. Defaults to ``"-30d"``
         :param end_date: A ``DateParseType``. Defaults to ``"now"``
         :param precision: A float representing the time interval between data points.
-        Defaults to 1/30th of the time
+        Defaults to 1/30th of the time. Must be greater than zero for a non-empty interval.
         :param distrib: A callable that accepts a datetime object and returns a value.
         Defaults to a uniform distribution
         :param tzinfo: timezone, instance of datetime.tzinfo subclass
@@ -2479,6 +2489,8 @@ class Provider(BaseProvider):
             raise ValueError("`end_date` must be greater than `start_date`.")
 
         precision_ = self._parse_timedelta((end_date_ - start_date_) / 30 if precision is None else precision)
+        if precision_ <= 0 and start_date_ < end_date_:
+            raise ValueError("`precision` must be greater than zero.")
         if distrib is None:
 
             def distrib(dt):

@@ -273,16 +273,15 @@ examples:
         else:
             logging.basicConfig(level=logging.CRITICAL)
 
-        random.seed(arguments.seed)
-        seeds = [random.random() for _ in range(arguments.repeat)]
+        seed_generator = random.Random(arguments.seed)
 
-        for i in range(arguments.repeat):
+        for _ in range(arguments.repeat):
             print_doc(
                 arguments.fake,
                 arguments.fake_args,
                 lang=arguments.lang,
                 output=arguments.o,
-                seed=seeds[i],
+                seed=seed_generator.random(),
                 includes=arguments.include,
             )
             print(arguments.sep, file=arguments.o)

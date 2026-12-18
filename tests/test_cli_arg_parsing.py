@@ -1,3 +1,4 @@
+import random
 import unittest
 
 from unittest.mock import patch
@@ -20,6 +21,16 @@ class TestCLIArgParsing(unittest.TestCase):
 
             self.assertIn("my.provider", includes)
             self.assertNotIn("profile", includes)
+
+    def test_repeat_preserves_seeded_output_and_global_random_state(self):
+        before = random.getstate()
+        with patch("faker.cli.print_doc") as output:
+            Command(["faker", "--seed", "42", "--repeat", "3", "name"]).execute()
+
+        reference = random.Random(42)
+        actual = [call.kwargs["seed"] for call in output.call_args_list]
+        self.assertEqual(actual, [reference.random() for _ in range(3)])
+        self.assertEqual(random.getstate(), before)
 
     def test_cli_multiple_includes(self):
         """Test that multiple include flags are correctly accumulated."""

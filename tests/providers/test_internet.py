@@ -13,6 +13,7 @@ from validators import email as validate_email
 from faker.providers.internet import Provider as InternetProvider
 from faker.providers.internet.az_AZ import Provider as AzAzInternetProvider
 from faker.providers.internet.en_GB import Provider as EnGbInternetProvider
+from faker.providers.internet.en_IN import Provider as EnInInternetProvider
 from faker.providers.internet.es_CO import Provider as EsCoInternetProvider
 from faker.providers.internet.es_ES import Provider as EsEsInternetProvider
 from faker.providers.internet.hu_HU import Provider as HuHuInternetProvider
@@ -104,6 +105,29 @@ class TestEnGb:
         num_of_samples = 100
         for _ in range(num_of_samples):
             assert faker.slug() != ""
+
+
+class TestEnIn:
+    """Tests for the en_IN locale."""
+
+    num_samples = 100
+
+    def test_free_email_domain(self, faker, num_samples):
+        for _ in range(num_samples):
+            assert faker.free_email_domain() in EnInInternetProvider.free_email_domains
+
+    def test_tld(self, faker, num_samples):
+        for _ in range(num_samples):
+            assert faker.tld() in EnInInternetProvider.tlds
+
+    def test_email(self, faker, num_samples):
+        for _ in range(num_samples):
+            local_part, domain = faker.email().split("@")
+            assert local_part.isascii()
+            assert (
+                domain.split(".", 1)[1] in EnInInternetProvider.tlds
+                or domain in EnInInternetProvider.free_email_domains
+            )
 
 
 class TestEnPh:
@@ -476,6 +500,18 @@ class TestInternetProvider:
 
         multicast_address = provider.mac_address(multicast=True)
         assert int(multicast_address[0:2], base=16) % 2 == 1
+
+    @pytest.mark.parametrize("multicast, first_octet", [(False, "fe"), (True, "ff")])
+    @pytest.mark.parametrize("highest", [False, True])
+    def test_mac_address_boundaries(self, faker, multicast, first_octet, highest):
+        # Select an endpoint of each range without relying on a random seed.
+        with patch.object(faker.random, "_randbelow", side_effect=lambda n: n - 1 if highest else 0):
+            address = faker.mac_address(multicast=multicast)
+
+        if highest:
+            assert address == ":".join([first_octet] + ["ff"] * 5)
+        else:
+            assert address == ":".join(["01" if multicast else "00"] + ["00"] * 5)
 
     def test_port_number(self, faker, num_samples):
         for _ in range(num_samples):
