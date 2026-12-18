@@ -12,6 +12,7 @@ import pytest
 
 from stdnum.ar import cuit as ar_cuit
 from stdnum.bg import vat as bg_vat
+from stdnum.cy import vat as cy_vat
 from stdnum.gb import vat as gb_vat
 from stdnum.kr import rrn as kr_rrn
 from stdnum.ve.rif import calc_check_digit as ve_rif_stdnum_check_digit
@@ -196,7 +197,9 @@ class TestElCY(unittest.TestCase):
 
     def test_vat_id(self):
         for _ in range(100):
-            assert re.search(r"^CY\d{9}\w$", self.fake.vat_id())
+            vat_id = self.fake.vat_id()
+            assert re.search(r"^CY\d{8}[A-Z]$", vat_id)
+            assert cy_vat.is_valid(vat_id)
 
 
 class TestElGr(unittest.TestCase):
