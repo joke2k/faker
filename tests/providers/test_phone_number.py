@@ -6,6 +6,7 @@ from faker.providers.phone_number import Provider as PhoneNumberProvider
 from faker.providers.phone_number.de_AT import Provider as DeAtPhoneNumberProvider
 from faker.providers.phone_number.de_CH import Provider as DeChPhoneNumberProvider
 from faker.providers.phone_number.en_PH import Provider as EnPhPhoneNumberProvider
+from faker.providers.phone_number.tr_TR import Provider as TrTrPhoneNumberProvider
 from faker.providers.phone_number.zh_CN import Provider as ZhCnPhoneNumberProvider
 
 
@@ -590,6 +591,41 @@ class TestTlPh(TestEnPh):
     """Test tl_PH phone number provider methods"""
 
     pass
+
+
+class TestTrTr:
+    """Test tr_TR phone number provider methods"""
+
+    @classmethod
+    def setup_class(cls):
+        # +90 or the trunk prefix 0, a three digit code, then seven digits not starting with 0 or 1
+        cls.pattern: Pattern = re.compile(
+            r"(?:\+90 |\+90|0|0 \()(?P<code>\d{3})\)?(?: [2-9]\d{2} \d{2} \d{2}|[2-9]\d{6})",
+        )
+
+    def check(self, number, codes):
+        assert isinstance(number, str)
+        match = self.pattern.fullmatch(number)
+        assert match
+        assert match.group("code") in codes
+
+    def test_phone_number(self, faker, num_samples):
+        codes = TrTrPhoneNumberProvider.provider_codes + TrTrPhoneNumberProvider.area_codes
+        for _ in range(num_samples):
+            self.check(faker.phone_number(), codes)
+
+    def test_cellphone_number(self, faker, num_samples):
+        for _ in range(num_samples):
+            self.check(faker.cellphone_number(), TrTrPhoneNumberProvider.provider_codes)
+
+    def test_landline_number(self, faker, num_samples):
+        for _ in range(num_samples):
+            self.check(faker.landline_number(), TrTrPhoneNumberProvider.area_codes)
+
+    def test_area_codes(self):
+        # one per province, and İstanbul has two
+        assert len(TrTrPhoneNumberProvider.area_codes) == 82
+        assert len(set(TrTrPhoneNumberProvider.area_codes)) == 82
 
 
 class TestUzUz:
