@@ -14,6 +14,7 @@ from stdnum.ar import cuit as ar_cuit
 from stdnum.bg import vat as bg_vat
 from stdnum.gb import vat as gb_vat
 from stdnum.kr import rrn as kr_rrn
+from stdnum.mx import curp as mx_curp
 from stdnum.ve.rif import calc_check_digit as ve_rif_stdnum_check_digit
 from stdnum.ve.rif import is_valid as ve_rif_is_valid
 from validators.i18n.es import es_cif as is_cif
@@ -891,6 +892,15 @@ class TestEsMX:
             assert len(curp) == 18
             assert re.search(r"^[A-Z]{4}\d{6}[A-Z]{6}[0A]\d$", curp)
             assert mx_curp_checksum(curp[:-1]) == int(curp[-1])
+
+    def test_curp_state_codes(self):
+        states = set()
+        for _ in range(1000):
+            curp = self.fake.curp()
+            states.add(curp[11:13])
+
+            assert mx_curp.is_valid(curp)
+        assert "QT" in states
 
     def test_rfc_natural(self):
         for _ in range(100):
