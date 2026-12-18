@@ -217,9 +217,12 @@ class Faker:
                 factories, weights = zip(*value)
                 mapping = list(factories), list(weights)
             else:
-                # No factory supports the method; let the caller raise the
-                # intended AttributeError instead of crashing on zip(*[])
-                mapping = [], None
+                # No factory supports the method: return an empty mapping so
+                # the caller raises the intended AttributeError instead of
+                # crashing on the empty "zip(*value)" unpack. The empty
+                # mapping is deliberately not cached, so providers attached
+                # after this lookup are still picked up by a later lookup.
+                return [], None
         else:
             value = [factory for factory in self.factories if hasattr(factory, method_name)]  # type: ignore
             mapping = value, None  # type: ignore
