@@ -400,6 +400,11 @@ class UniqueProxy:
                     break
                 retval = function(*args, **kwargs)
                 hashable_retval = self._make_hashable(retval)
+                if self._excluded_types and isinstance(retval, self._excluded_types):
+                    # Same as the first draw: an excluded type bypasses
+                    # uniqueness instead of colliding with a stored value
+                    # (True == 1) or entering the seen set.
+                    return retval
             else:
                 raise UniquenessException(f"Got duplicated values after {_UNIQUE_ATTEMPTS:,} iterations.")
 
