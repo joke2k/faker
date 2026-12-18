@@ -189,6 +189,20 @@ class TestDeDe(unittest.TestCase):
             assert self.kvnr_pattern.fullmatch(kvnr)
 
 
+class TestDkDK(unittest.TestCase):
+    def setUp(self):
+        self.fake = Faker("dk_DK")
+        Faker.seed(0)
+
+    def test_vat_id(self):
+        for _ in range(100):
+            vat_id = self.fake.vat_id()
+            assert re.fullmatch(r"DK[1-9]\d{7}", vat_id)
+            # Danish CVR numbers carry a mod-11 check digit
+            weights = (2, 7, 6, 5, 4, 3, 2, 1)
+            assert sum(weight * int(digit) for weight, digit in zip(weights, vat_id[2:])) % 11 == 0
+
+
 class TestElCY(unittest.TestCase):
     def setUp(self):
         self.fake = Faker("el_CY")
@@ -1075,7 +1089,11 @@ class TestFiFI(unittest.TestCase):
 
     def test_vat_id(self):
         for _ in range(100):
-            assert re.search(r"^FI\d{8}$", self.fake.vat_id())
+            vat_id = self.fake.vat_id()
+            assert re.search(r"^FI\d{8}$", vat_id)
+            # Finnish VAT numbers carry a mod-11 check digit
+            weights = (7, 9, 10, 5, 8, 4, 2, 1)
+            assert sum(weight * int(digit) for weight, digit in zip(weights, vat_id[2:])) % 11 == 0
 
     @freezegun.freeze_time("2023-10-23")
     def test_ssn_without_age_range(self):
