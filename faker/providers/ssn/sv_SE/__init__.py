@@ -10,9 +10,10 @@ from .. import Provider as SsnProvider
 class Provider(SsnProvider):
     @staticmethod
     def _org_to_vat(org_id: str) -> str:
-        org_id = org_id.replace("-", "")
-        if len(org_id) == 10:
-            org_id = "16" + org_id
+        # A VAT number is SE + the 10-digit organisation number + 01
+        # (12 digits). The 16 prefix belongs to the 12-digit form of the
+        # organisation number only, so drop it if present.
+        org_id = org_id.replace("-", "")[-10:]
         return f"SE{org_id}01"
 
     def ssn(
