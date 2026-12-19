@@ -1,5 +1,42 @@
 ## Changelog
 
+### [v40.83.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.82.0...v40.83.0)
+
+* Add `faker-ja-extended` to community providers (#2555). Thanks @burnworks.
+* Generate provider docs in the Sphinx source directory (#2564). Thanks @sulaimwn.
+
+### [v40.82.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.81.0...v40.82.0)
+
+* Generate valid mobile and landline numbers for `en_IN` (#2550). Thanks @DanShinde.
+* Use India's country code and SWIFT bank codes in `en_IN` bank provider (#2551). Thanks @DanShinde.
+* Add `en_IN` company provider (#2552). Thanks @DanShinde.
+* Add `en_IN` currency provider with Indian digit grouping (#2553). Thanks @DanShinde.
+* Add `en_IN` internet provider (#2554). Thanks @DanShinde.
+
+### [v40.81.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.80.0...v40.81.0)
+
+* Cache cumulative weights for weighted `random_elements` draws (#2562). Thanks @harmehak0173.
+
+### [v40.80.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.79.0...v40.80.0)
+
+* Fix words that mix Latin and Cyrillic letters in provider data (#2549). Thanks @bardrop.
+
+### [v40.79.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.78.0...v40.79.0)
+
+* Use calendar ages for `zh_CN` SSN birth dates (#2547). Thanks @Tibefox.
+
+### [v40.78.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.77.0...v40.78.0)
+
+* Generate `ko_KR` postcodes with assigned prefixes only (#2544). Thanks @wonjangcloud9.
+
+### [v40.77.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.76.0...v40.77.0)
+
+* Fix `es_AR` `name_female` and `name_male` raising `AttributeError` (#2540). Thanks @patrick-immometrica.
+
+### [v40.76.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.75.0...v40.76.0)
+
+* Fix unique proxy failing on list, set and dict arguments (#2539). Thanks @patrick-immometrica.
+
 ### [v40.75.0 - 2026-12-17](https://github.com/joke2k/faker/compare/v40.74.0...v40.75.0)
 
 * Fix `id_ID` postcodes starting with 0 (#2536). Thanks @insanrizky.
