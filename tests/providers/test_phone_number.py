@@ -424,9 +424,9 @@ class TestIdId:
     # After the +62 country code the trunk prefix 0 is dropped,
     # so the next digit is never 0. Domestic numbers keep the 0.
     landline_pattern: Pattern = re.compile(
-        r"\+62-[1-9]\d{1,2}-\d{3}-\d{4}|"  # Example: +62-21-123-4567
-        r"\+62 \([1-9]\d{1,2}\) \d{3}[ -]\d{4}|"  # Example: +62 (274) 123 4567
-        r"\(0[1-9]\d{1,2}\) \d{3}[ -]\d{4}"  # Example: (021) 123-4567
+        r"\+62-([1-9]\d{1,2})-[1-9]\d{2}-\d{4}|"  # Example: +62-21-123-4567
+        r"\+62 \(([1-9]\d{1,2})\) [1-9]\d{2}[ -]\d{4}|"  # Example: +62 (274) 123 4567
+        r"\(0([1-9]\d{1,2})\) [1-9]\d{2}[ -]\d{4}"  # Example: (021) 123-4567
     )
     cellphone_pattern: Pattern = re.compile(
         r"(?:0|\+62 ?)(?P<prefix>8\d{2})"  # Example: 0812, +62 812, +62812
@@ -442,7 +442,9 @@ class TestIdId:
     def test_landline_number(self, faker, num_samples):
         for _ in range(num_samples):
             landline_number = faker.landline_number()
-            assert self.landline_pattern.fullmatch(landline_number), landline_number
+            match = self.landline_pattern.fullmatch(landline_number)
+            assert match, landline_number
+            assert match.group(match.lastindex) in IdIdPhoneNumberProvider.area_codes
 
     def test_cellphone_number(self, faker, num_samples):
         for _ in range(num_samples):

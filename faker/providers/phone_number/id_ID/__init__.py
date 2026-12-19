@@ -6,16 +6,32 @@ class Provider(PhoneNumberProvider):
     # The trunk prefix 0 is dropped after the +62 country code, so the digit
     # that follows +62 is never 0 (e.g. 021 becomes +62 21, 0812 becomes +62 812).
     landline_formats = (
-        "+62-%#-###-####",
-        "+62 (%#) ### ####",
-        "+62 (%#) ###-####",
-        "+62-%##-###-####",
-        "+62 (%##) ### ####",
-        "+62 (%##) ###-####",
-        "(0%#) ### ####",
-        "(0%#) ###-####",
-        "(0%##) ### ####",
-        "(0%##) ###-####",
+        "+62-{area}-%##-####",
+        "+62 ({area}) %## ####",
+        "+62 ({area}) %##-####",
+        "(0{area}) %## ####",
+        "(0{area}) %##-####",
+    )
+
+    # Area codes of major cities, without the trunk prefix 0.
+    # Source: https://github.com/google/libphonenumber/blob/master/resources/geocoding/en/62.txt
+    area_codes = (
+        "21",  # Jakarta
+        "22",  # Bandung
+        "24",  # Semarang
+        "31",  # Surabaya
+        "61",  # Medan
+        "251",  # Bogor
+        "274",  # Yogyakarta
+        "341",  # Malang
+        "361",  # Denpasar
+        "411",  # Makassar
+        "511",  # Banjarmasin
+        "541",  # Samarinda
+        "561",  # Pontianak
+        "711",  # Palembang
+        "751",  # Padang
+        "761",  # Pekanbaru
     )
 
     # Mobile prefixes, without the trunk prefix 0, grouped by the brand that issued them.
@@ -87,11 +103,12 @@ class Provider(PhoneNumberProvider):
 
     def landline_number(self) -> str:
         """
-        Returns an Indonesian landline number with an area code.
+        Returns an Indonesian landline number that starts with a real area code.
 
         :sample:
         """
-        return self.numerify(self.random_element(self.landline_formats))
+        area = self.random_element(self.area_codes)
+        return self.numerify(self.random_element(self.landline_formats).format(area=area))
 
     def phone_number(self) -> str:
         if self.generator.random.random() < 0.5:
