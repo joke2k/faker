@@ -351,6 +351,15 @@ class TestDateTime(unittest.TestCase):
         date = datetime(2000, 1, 1, tzinfo=pytz)
         assert date.tzinfo == pytz
 
+    def test_country_timezones_are_known_to_zoneinfo(self):
+        available = zoneinfo.available_timezones()
+        if not available:
+            pytest.skip("No timezone database available")
+        unknown = sorted(
+            {tz for country in DatetimeProvider.countries for tz in country.timezones} - available,
+        )
+        assert unknown == []
+
     def test_pytimezone_tzdata_missing_error(self):
         """Test that helpful error is raised when tzdata is needed but missing."""
         from unittest.mock import patch
