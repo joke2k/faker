@@ -1262,6 +1262,20 @@ class TestIdID(unittest.TestCase):
         with pytest.raises(ValueError):
             self.fake.ssn(gender="X")
 
+    def test_npwp(self):
+        for _ in range(self.num_sample_runs):
+            npwp = self.fake.npwp()
+            assert re.fullmatch(r"\d{16}", npwp)
+            assert npwp[0] == "0"
+            assert npwp[1:3] != "00"  # taxpayer type
+            assert npwp[10:13] != "000"  # tax office code
+
+    def test_npwp_legacy(self):
+        for _ in range(self.num_sample_runs):
+            npwp = self.fake.npwp(legacy=True)
+            assert re.fullmatch(r"(?!00)\d{2}\.\d{3}\.\d{3}\.\d-\d{3}\.\d{3}", npwp)
+            assert npwp[13:16] != "000"  # tax office code
+
 
 class TestItIT(unittest.TestCase):
     def setUp(self):
