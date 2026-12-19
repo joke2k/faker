@@ -4235,6 +4235,22 @@ class Faker:
         """
         ...
 
+    def npwp(self, legacy: bool = ...) -> str:
+        """
+        Returns an Indonesian NPWP (Nomor Pokok Wajib Pajak) for a company or other entity.
+
+        Individual residents use their NIK as NPWP, see ``ssn()``. Entities
+        use a 16-digit NPWP, which is a ``0`` followed by the 15-digit legacy
+        number. The first two digits (taxpayer type) and the check digit are
+        random, not a valid checksum.
+
+        :param legacy: return the 15-digit format ``XX.XXX.XXX.X-XXX.XXX``
+
+        :sample:
+        :sample: legacy=True
+        """
+        ...
+        
     def middle_name(self) -> str: ...
     def postcode_city_province(self) -> str:
         """

@@ -92,3 +92,28 @@ class Provider(SsnProvider):
         serial = self.generator.random.randint(1, 9999)
 
         return f"{province}{regency:02d}{district:02d}{day:02d}{birthday:%m%y}{serial:04d}"
+
+    def npwp(self, legacy: bool = False) -> str:
+        """
+        Returns an Indonesian NPWP (Nomor Pokok Wajib Pajak) for a company or other entity.
+
+        Individual residents use their NIK as NPWP, see ``ssn()``. Entities
+        use a 16-digit NPWP, which is a ``0`` followed by the 15-digit legacy
+        number. The first two digits (taxpayer type) and the check digit are
+        random, not a valid checksum.
+
+        :param legacy: return the 15-digit format ``XX.XXX.XXX.X-XXX.XXX``
+
+        :sample:
+        :sample: legacy=True
+        """
+        taxpayer_type = self.generator.random.randint(1, 99)
+        serial = self.generator.random.randint(0, 999999)
+        check_digit = self.generator.random.randint(0, 9)
+        tax_office = self.generator.random.randint(1, 999)
+        branch = 0 if self.generator.random.random() < 0.8 else self.generator.random.randint(1, 99)
+
+        digits = f"{taxpayer_type:02d}{serial:06d}{check_digit}{tax_office:03d}{branch:03d}"
+        if legacy:
+            return f"{digits[:2]}.{digits[2:5]}.{digits[5:8]}.{digits[8]}-{digits[9:12]}.{digits[12:]}"
+        return f"0{digits}"
