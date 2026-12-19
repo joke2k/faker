@@ -591,7 +591,7 @@ class Provider(BaseProvider):
             capital="Cairo",
         ),
         Country(
-            timezones=["Africa/Asmera"],
+            timezones=["Africa/Asmara"],
             alpha_2_code="ER",
             alpha_3_code="ERI",
             continent="Africa",
@@ -1455,8 +1455,6 @@ class Provider(BaseProvider):
         Country(
             timezones=[
                 "Europe/Kyiv",
-                "Europe/Uzhgorod",
-                "Europe/Zaporozhye",
                 "Europe/Simferopol",
             ],
             alpha_2_code="UA",
@@ -1690,7 +1688,7 @@ class Provider(BaseProvider):
             capital="Vientiane",
         ),
         Country(
-            timezones=["Pacific/Truk", "Pacific/Ponape", "Pacific/Kosrae"],
+            timezones=["Pacific/Chuuk", "Pacific/Pohnpei", "Pacific/Kosrae"],
             alpha_2_code="FM",
             alpha_3_code="FSM",
             continent="Oceania",
