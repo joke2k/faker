@@ -6,6 +6,7 @@ from faker.providers.phone_number import Provider as PhoneNumberProvider
 from faker.providers.phone_number.de_AT import Provider as DeAtPhoneNumberProvider
 from faker.providers.phone_number.de_CH import Provider as DeChPhoneNumberProvider
 from faker.providers.phone_number.en_PH import Provider as EnPhPhoneNumberProvider
+from faker.providers.phone_number.id_ID import Provider as IdIdPhoneNumberProvider
 from faker.providers.phone_number.zh_CN import Provider as ZhCnPhoneNumberProvider
 
 
@@ -420,20 +421,35 @@ class TestHyAm:
 class TestIdId:
     """Test id_ID phone number provider methods"""
 
+    # After the +62 country code the trunk prefix 0 is dropped,
+    # so the next digit is never 0. Domestic numbers keep the 0.
+    landline_pattern: Pattern = re.compile(
+        r"\+62-[1-9]\d{1,2}-\d{3}-\d{4}|"  # Example: +62-21-123-4567
+        r"\+62 \([1-9]\d{1,2}\) \d{3}[ -]\d{4}|"  # Example: +62 (274) 123 4567
+        r"\(0[1-9]\d{1,2}\) \d{3}[ -]\d{4}"  # Example: (021) 123-4567
+    )
+    cellphone_pattern: Pattern = re.compile(
+        r"(?:0|\+62 ?)(?P<prefix>8\d{2})"  # Example: 0812, +62 812, +62812
+        r"(?:[ -]\d{4}[ -]\d{4}|-\d{3}-\d{4}|\d{8})"  # Example: -3456-7890, 3456 7890, 34567890
+    )
+
     def test_phone_number(self, faker, num_samples):
-        # After the +62 country code the trunk prefix 0 is dropped,
-        # so the next digit is never 0. Domestic numbers keep the 0.
-        pattern: Pattern = re.compile(
-            r"\+62-[1-9]\d{1,2}-\d{3}-\d{4}|"  # Example: +62-21-123-4567
-            r"\+62 \([1-9]\d{1,2}\) \d{3}[ -]\d{4}|"  # Example: +62 (274) 123 4567
-            r"\(0[1-9]\d{1,2}\) \d{3}[ -]\d{4}|"  # Example: (021) 123-4567
-            r"08\d \d{3} \d{4}|"  # Example: 081 234 5678
-            r"08\d{8}"  # Example: 0812345678
-        )
         for _ in range(num_samples):
             phone_number = faker.phone_number()
             assert isinstance(phone_number, str)
-            assert pattern.fullmatch(phone_number), f"Unexpected phone format: {phone_number!r}"
+            assert self.landline_pattern.fullmatch(phone_number) or self.cellphone_pattern.fullmatch(phone_number)
+
+    def test_landline_number(self, faker, num_samples):
+        for _ in range(num_samples):
+            landline_number = faker.landline_number()
+            assert self.landline_pattern.fullmatch(landline_number), landline_number
+
+    def test_cellphone_number(self, faker, num_samples):
+        for _ in range(num_samples):
+            cellphone_number = faker.cellphone_number()
+            match = self.cellphone_pattern.fullmatch(cellphone_number)
+            assert match, cellphone_number
+            assert match.group("prefix") in IdIdPhoneNumberProvider.mobile_prefixes
 
 
 class TestItCh:
