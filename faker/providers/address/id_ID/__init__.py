@@ -127,6 +127,8 @@ class Provider(AddressProvider):
 
     # From
     # https://id.wikipedia.org/wiki/Daftar_kabupaten_dan_kota_di_Indonesia#Daftar_kota
+    # Spelling checked against the Statistics Indonesia (BPS) office site of each city, e.g.
+    # https://palangkakota.bps.go.id, https://baubaukota.bps.go.id, https://pagaralamkota.bps.go.id
     cities = (
         "Ambon",
         "Balikpapan",
@@ -138,7 +140,7 @@ class Provider(AddressProvider):
         "Banjarmasin",
         "Batam",
         "Batu",
-        "Bau-Bau",
+        "Baubau",
         "Bekasi",
         "Bengkulu",
         "Bima",
@@ -180,10 +182,10 @@ class Provider(AddressProvider):
         "Meulaboh",
         "Mojokerto",
         "Padang",
-        "Padang Sidempuan",
-        "Padangpanjang",
-        "Pagaralam",
-        "Palangkaraya",
+        "Padang Panjang",
+        "Padangsidimpuan",
+        "Pagar Alam",
+        "Palangka Raya",
         "Palembang",
         "Palopo",
         "Palu",
@@ -216,11 +218,11 @@ class Provider(AddressProvider):
         "Surakarta",
         "Tangerang",
         "Tangerang Selatan",
-        "Tanjungbalai",
-        "Tanjungpinang",
+        "Tanjung Balai",
+        "Tanjung Pinang",
         "Tarakan",
         "Tasikmalaya",
-        "Tebingtinggi",
+        "Tebing Tinggi",
         "Tegal",
         "Ternate",
         "Tidore Kepulauan",

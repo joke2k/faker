@@ -1771,6 +1771,20 @@ class TestIdId:
             assert isinstance(city_name, str)
             assert city_name in IdIdAddressProvider.cities
 
+    def test_cities_use_official_spelling(self):
+        official_names = {
+            "Baubau",
+            "Padang Panjang",
+            "Padangsidimpuan",
+            "Pagar Alam",
+            "Palangka Raya",
+            "Tanjung Balai",
+            "Tanjung Pinang",
+            "Tebing Tinggi",
+        }
+        assert official_names <= set(IdIdAddressProvider.cities)
+        assert len(set(IdIdAddressProvider.cities)) == len(IdIdAddressProvider.cities)
+
     def test_administrative_unit(self, faker, num_samples):
         for _ in range(num_samples):
             administrative_unit = faker.administrative_unit()
