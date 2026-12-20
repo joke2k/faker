@@ -93,6 +93,31 @@ class TestArDz:
             assert pattern.fullmatch(phone), phone
 
 
+class TestArOm:
+    """Test ar_OM phone number provider methods"""
+
+    cellphone_pattern: str = r"(?:\+968 ?)?(?:7[124-9]\d|90[1-9]|9[1-9]\d)\d ?\d{4}"
+    telephone_pattern: str = r"(?:\+968 ?)?2[2-6]\d{2} ?\d{4}"
+
+    def test_cellphone_number(self, faker, num_samples):
+        pattern: Pattern = re.compile(self.cellphone_pattern)
+        for _ in range(num_samples):
+            cellphone = faker.cellphone_number()
+            assert pattern.fullmatch(cellphone), cellphone
+
+    def test_telephone_number(self, faker, num_samples):
+        pattern: Pattern = re.compile(self.telephone_pattern)
+        for _ in range(num_samples):
+            telephone = faker.telephone_number()
+            assert pattern.fullmatch(telephone), telephone
+
+    def test_phone_number(self, faker, num_samples):
+        pattern: Pattern = re.compile(rf"{self.cellphone_pattern}|{self.telephone_pattern}")
+        for _ in range(num_samples):
+            phone = faker.phone_number()
+            assert pattern.fullmatch(phone), phone
+
+
 class TestAzAz:
     """Test az_AZ phone number provider methods"""
 
