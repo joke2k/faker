@@ -671,6 +671,13 @@ class TestEnIn:
             assert isinstance(state, str)
             assert state in EnInAddressProvider.states
 
+    def test_union_territory_names(self):
+        names = [name for (name,) in EnInAddressProvider.union_territories]
+        assert len(names) == len(set(names)) == 8
+        assert "Dadra and Nagar Haveli and Daman and Diu" in names
+        assert "National Capital Territory of Delhi" in names
+        assert "Puducherry" in names
+
     def test_union_territories(self, faker, num_samples):
         """Tests `union_territories` are fetched correctly"""
 

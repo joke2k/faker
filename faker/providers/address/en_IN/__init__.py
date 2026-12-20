@@ -426,16 +426,15 @@ class Provider(AddressProvider):
         "WB",
     )
 
+    # Ministry of Home Affairs, section 6.1: https://www.mha.gov.in/sites/default/files/AREnglish_24032026.pdf#page=80
     union_territories = (
         ("Andaman and Nicobar Islands",),
         ("Chandigarh",),
-        ("Dadra and Nagar Haveli, Dadra & Nagar Haveli",),
-        ("Daman and Diu",),
-        ("Delhi, National Capital Territory of Delhi",),
+        ("Dadra and Nagar Haveli and Daman and Diu",),
+        ("National Capital Territory of Delhi",),
         ("Jammu and Kashmir",),
         ("Ladakh",),
         ("Lakshadweep",),
-        ("Pondicherry",),
         ("Puducherry",),
     )
 
