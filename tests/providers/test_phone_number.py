@@ -183,6 +183,16 @@ class TestEnIn:
             assert pattern.fullmatch(phone_number)
 
 
+class TestHiIn:
+    """Test hi_IN phone number provider methods"""
+
+    def test_phone_number(self, faker, num_samples):
+        pattern: Pattern = re.compile(r"\+91[6-9]\d{9}|[6-9]\d{9}|0[1-8]\d{9}")
+        for _ in range(num_samples):
+            phone_number = faker.phone_number()
+            assert pattern.fullmatch(phone_number)
+
+
 class TestEnPh:
     """Test en_PH phone number provider methods"""
 
@@ -547,9 +557,7 @@ class TestMrIn:
     """Test mr_IN phone number provider methods"""
 
     def test_phone_number(self, faker, num_samples):
-        pattern: Pattern = re.compile(
-            r"\+91 \d{10}|" r"\+91 \d{3} \d{7}|" r"0\d{2}-\d{8}|" r"0\d{10}|" r"0\d{4} \d{6}",
-        )
+        pattern: Pattern = re.compile(r"\+91[6-9]\d{9}|[6-9]\d{9}|0[1-8]\d{9}")
         for _ in range(num_samples):
             phone_number = faker.phone_number()
             assert pattern.fullmatch(phone_number)
@@ -559,9 +567,7 @@ class TestTaIn:
     """Test ta_IN phone number provider methods"""
 
     def test_phone_number(self, faker, num_samples):
-        pattern: Pattern = re.compile(
-            r"\+91 \d{3} ?\d{7}|" r"0\d{2}(-)?\d{2}(?(1)| ?)\d{6}",
-        )
+        pattern: Pattern = re.compile(r"\+91[6-9]\d{9}|[6-9]\d{9}|0[1-8]\d{9}")
         for _ in range(num_samples):
             phone_number = faker.phone_number()
             assert pattern.fullmatch(phone_number)
