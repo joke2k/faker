@@ -90,7 +90,16 @@ class Provider(BaseProvider):
         :sample: nb=4, ext_word_list=['abc', 'def', 'ghi', 'jkl'], unique=True
         """
 
-        word_list = self.get_words_list(part_of_speech=part_of_speech, ext_word_list=ext_word_list)
+        if (
+            ext_word_list is None
+            and not part_of_speech
+            and type(self).get_words_list is Provider.get_words_list
+            and isinstance(self.word_list, (list, tuple))  # type: ignore[attr-defined]
+        ):
+            # The built-in word list is only read, so a copy is not necessary
+            word_list = self.word_list  # type: ignore[attr-defined]
+        else:
+            word_list = self.get_words_list(part_of_speech=part_of_speech, ext_word_list=ext_word_list)
 
         if unique:
             unique_samples = cast(List[str], self.random_sample(word_list, length=nb))
@@ -136,8 +145,7 @@ class Provider(BaseProvider):
         if variable_nb_words:
             nb_words = self.randomize_nb_elements(nb_words, min=1)
 
-        word_list = self.get_words_list(ext_word_list=ext_word_list)
-        words = list(self.words(nb=nb_words, ext_word_list=word_list))
+        words = list(self.words(nb=nb_words, ext_word_list=ext_word_list))  # type: ignore[arg-type]
         words[0] = words[0].title()
 
         return self.word_connector.join(words) + self.sentence_punctuation
