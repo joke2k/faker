@@ -876,6 +876,19 @@ class TestLoremProvider:
         words = faker.get_words_list(part_of_speech="ignored part of speech", ext_word_list=self.custom_word_list)
         assert all(word in self.custom_word_list for word in words)
 
+    def test_words_with_overridden_get_words_list(self, faker, num_samples):
+        custom_word_list = self.custom_word_list
+
+        class CustomProvider(EnUsLoremProvider):
+            def get_words_list(self, part_of_speech=None, ext_word_list=None):
+                return custom_word_list
+
+        provider = CustomProvider(faker)
+        for _ in range(num_samples):
+            assert all(word in custom_word_list for word in provider.words(nb=5))
+            words = provider.sentence().replace(".", "").lower().split()
+            assert all(word in custom_word_list for word in words)
+
 
 class TestMkMk:
     """Test mk_MK lorem provider methods"""
