@@ -1,15 +1,10 @@
-from .. import Provider as PhoneNumberProvider
+from ..en_IN import Provider as EnInPhoneNumberProvider
 
 
-class Provider(PhoneNumberProvider):
-    # Source references (accessed 2026-04-18):
-    # - https://dot.gov.in/numbering-resources (India numbering resources)
-    # - Faker locale patterns in `phone_number/hi_IN` and `phone_number/ta_IN`
-    # Patterns are intended for structurally valid synthetic Indian numbers.
-    formats = (
-        "+91 ##########",
-        "+91 ### #######",
-        "0##-########",
-        "0##########",
-        "0#### ######",
-    )
+class Provider(EnInPhoneNumberProvider):
+    """Implement phone number provider for ``mr_IN`` locale.
+
+    Indian numbers are the same in every Indian locale, so this uses the
+    ``en_IN`` formats: mobiles start with 6 to 9 and landlines are 0 followed
+    by the STD code and subscriber number.
+    """
