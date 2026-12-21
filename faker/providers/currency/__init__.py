@@ -217,6 +217,7 @@ class Provider(BaseProvider):
         ("SRN", "Sirin Labs"),
         ("TRX", "TRON"),
         ("ADA", "Cardano"),
+        ("XNO", "Nano"),
     )
 
     # List of currency symbols
