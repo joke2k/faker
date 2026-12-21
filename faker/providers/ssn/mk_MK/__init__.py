@@ -1,3 +1,5 @@
+from typing import Optional
+
 from .. import Provider as SsnProvider
 
 
@@ -23,11 +25,15 @@ class Provider(SsnProvider):
     REGION_CODE = "41"
 
     @staticmethod
-    def _checksum(digits: list) -> int:
+    def _checksum(digits: list) -> Optional[int]:
         weights = [7, 6, 5, 4, 3, 2, 7, 6, 5, 4, 3, 2]
         total = sum(w * d for w, d in zip(weights, digits))
         remainder = 11 - (total % 11)
-        if remainder in (10, 11):
+        if remainder == 10:
+            # A remainder of 10 has no single-digit check value; the
+            # combination must be regenerated.
+            return None
+        if remainder == 11:
             return 0
         return remainder
 
@@ -35,28 +41,29 @@ class Provider(SsnProvider):
         """Generate a valid Macedonian EMBG number."""
         rng = self.generator.random
 
-        # Random birth date between 1950 and 2005
-        birth_year = rng.randint(1950, 2005)
-        birth_month = rng.randint(1, 12)
-        # Simplified: use day range 1-28 to avoid invalid dates
-        birth_day = rng.randint(1, 28)
+        while True:
+            # Random birth date between 1950 and 2005
+            birth_year = rng.randint(1950, 2005)
+            birth_month = rng.randint(1, 12)
+            # Simplified: use day range 1-28 to avoid invalid dates
+            birth_day = rng.randint(1, 28)
 
-        dd = f"{birth_day:02d}"
-        mm = f"{birth_month:02d}"
-        yyy = f"{birth_year % 1000:03d}"
+            dd = f"{birth_day:02d}"
+            mm = f"{birth_month:02d}"
+            yyy = f"{birth_year % 1000:03d}"
 
-        rr = self.REGION_CODE
+            rr = self.REGION_CODE
 
-        # Gender: 0-4 female (born 1900s: odd, 2000s: even), 5-9 male
-        is_male = rng.choice([True, False])
-        if is_male:
-            g = rng.randint(5, 9)
-        else:
-            g = rng.randint(0, 4)
+            # Gender: 0-4 female (born 1900s: odd, 2000s: even), 5-9 male
+            is_male = rng.choice([True, False])
+            if is_male:
+                g = rng.randint(5, 9)
+            else:
+                g = rng.randint(0, 4)
 
-        bb = f"{rng.randint(0, 99):02d}"
+            bb = f"{rng.randint(0, 99):02d}"
 
-        digits = [int(c) for c in dd + mm + yyy + rr + str(g) + bb]
-        k = self._checksum(digits)
-
-        return dd + mm + yyy + rr + str(g) + bb + str(k)
+            digits = [int(c) for c in dd + mm + yyy + rr + str(g) + bb]
+            k = self._checksum(digits)
+            if k is not None:
+                return dd + mm + yyy + rr + str(g) + bb + str(k)
