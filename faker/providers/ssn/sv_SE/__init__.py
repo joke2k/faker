@@ -11,8 +11,8 @@ class Provider(SsnProvider):
     @staticmethod
     def _org_to_vat(org_id: str) -> str:
         org_id = org_id.replace("-", "")
-        if len(org_id) == 10:
-            org_id = "16" + org_id
+        if len(org_id) == 12:
+            org_id = org_id[2:]  # strip the "16" prefix from the long org-id form
         return f"SE{org_id}01"
 
     def ssn(
