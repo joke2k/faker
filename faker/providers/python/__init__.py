@@ -17,6 +17,15 @@ TypesSpec = Union[List[Type], Tuple[Type, ...]]
 TEnum = TypeVar("TEnum", bound=Enum)
 
 
+def _ceil_log10_abs(value: BasicNumber) -> int:
+    """Calculate a magnitude without converting finite Decimals to floats."""
+    if isinstance(value, Decimal) and value.is_finite() and value:
+        digits = value.as_tuple().digits
+        is_power_of_ten = digits[0] == 1 and not any(digits[1:])
+        return value.adjusted() + (0 if is_power_of_ten else 1)
+    return math.ceil(math.log10(abs(value)))  # type: ignore[arg-type]
+
+
 class EmptyEnumException(BaseFakerException):
     pass
 
@@ -320,25 +329,17 @@ class Provider(BaseProvider):
             raise ValueError("Cannot combine positive=True with negative or zero min_value")
         if positive and max_value is not None and max_value <= 0:
             raise ValueError("Cannot combine positive=True with negative or zero max_value")
-        if (
-            left_digits is not None
-            and max_value
-            and math.ceil(math.log10(abs(max_value))) > left_digits  # type: ignore[arg-type]
-        ):
+        if left_digits is not None and max_value and _ceil_log10_abs(max_value) > left_digits:
             raise ValueError("Max value must fit within left digits")
-        if (
-            left_digits is not None
-            and min_value
-            and math.ceil(math.log10(abs(min_value))) > left_digits  # type: ignore[arg-type]
-        ):
+        if left_digits is not None and min_value and _ceil_log10_abs(min_value) > left_digits:
             raise ValueError("Min value must fit within left digits")
 
         # if either left or right digits are not specified we randomly choose a length
         max_random_digits = 100
         # Because if min_value is bigger than 10**100
         max_digits_from_value = max(
-            math.ceil(math.log10(abs(min_value or 1))),  # type: ignore[arg-type]
-            math.ceil(math.log10(abs(max_value or 1))),  # type: ignore[arg-type]
+            _ceil_log10_abs(min_value or 1),
+            _ceil_log10_abs(max_value or 1),
         )
         max_left_random_digits = max(max_random_digits, max_digits_from_value + 10)
 
@@ -356,7 +357,7 @@ class Provider(BaseProvider):
             if max_value is not None:
                 left_number = str(self.random_int(int(max(min_value or 0, 0)), int(max_value)))
             else:
-                min_left_digits = math.ceil(math.log10(max(min_value or 1, 1)))
+                min_left_digits = _ceil_log10_abs(max(min_value or 1, 1))
                 if left_digits is None:
                     left_digits = self.random_int(min_left_digits, max_left_random_digits)
                 left_number = str(self._random_int_of_length(left_digits))
@@ -369,7 +370,7 @@ class Provider(BaseProvider):
                     )
                 )
             else:
-                min_left_digits = math.ceil(math.log10(abs(min(max_value or 1, 1))))  # type: ignore[arg-type]
+                min_left_digits = _ceil_log10_abs(min(max_value or 1, 1))
                 if left_digits is None:
                     left_digits = self.random_int(min_left_digits, max_left_random_digits)
                 left_number = str(self._random_int_of_length(left_digits))
