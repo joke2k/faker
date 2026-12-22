@@ -28,7 +28,7 @@ from faker.providers.ssn.en_IN import calculate_gstin_checksum
 from faker.providers.ssn.es_AR import cuit_check_digit, cuit_with_check_digit
 from faker.providers.ssn.es_CL import rut_check_digit as cl_rut_checksum
 from faker.providers.ssn.es_CO import nit_check_digit
-from faker.providers.ssn.es_MX import curp_checksum as mx_curp_checksum
+from faker.providers.ssn.es_MX import STATES_RENAPO, curp_checksum as mx_curp_checksum
 from faker.providers.ssn.es_MX import ssn_checksum as mx_ssn_checksum
 from faker.providers.ssn.es_VE import rif_check_digit as ve_rif_check_digit
 from faker.providers.ssn.et_EE import checksum as et_checksum
@@ -885,11 +885,14 @@ class TestEsMX:
             assert mx_ssn_checksum(map(int, ssn[:-1])) == int(ssn[-1])
 
     def test_curp(self):
+        assert "QT" in STATES_RENAPO
+        assert "QO" not in STATES_RENAPO
         for _ in range(100):
             curp = self.fake.curp()
 
             assert len(curp) == 18
             assert re.search(r"^[A-Z]{4}\d{6}[A-Z]{6}[0A]\d$", curp)
+            assert curp[11:13] in STATES_RENAPO
             assert mx_curp_checksum(curp[:-1]) == int(curp[-1])
 
     def test_rfc_natural(self):
