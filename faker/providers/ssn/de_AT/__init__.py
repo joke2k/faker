@@ -9,15 +9,19 @@ class Provider(BaseProvider):
     A Faker provider for the Austrian VAT IDs
     """
 
-    vat_id_formats = ("ATU########",)
-
     def vat_id(self) -> str:
         """
         http://ec.europa.eu/taxation_customs/vies/faq.html#item_11
         :return: a random Austrian VAT ID
-        """
 
-        return self.bothify(self.random_element(self.vat_id_formats))
+        The UID is "ATU" followed by 7 digits and a check digit. Every second
+        digit is doubled (Luhn style) and the check digit is
+        ``(10 - (sum + 4) % 10) % 10``.
+        """
+        digits = [self.random_digit() for _ in range(7)]
+        total = sum(d if i % 2 == 0 else d * 2 // 10 + d * 2 % 10 for i, d in enumerate(digits))
+        check_digit = (10 - (total + 4) % 10) % 10
+        return "ATU" + "".join(map(str, digits)) + str(check_digit)
 
     def __get_check_digit(self, ssn_without_checkdigit: str) -> int:
         factors: List[int] = [3, 7, 9, 5, 8, 4, 2, 1, 6]
