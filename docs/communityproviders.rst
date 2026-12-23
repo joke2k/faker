@@ -106,6 +106,11 @@ Here's a list of Providers written by the community:
 |               | houses, signs,            |                                  |
 |               | nakshatras, retrograde    |                                  |
 +---------------+---------------------------+----------------------------------+
+| Paymos        | Fake `Paymos`_ crypto     | `faker-paymos`_                  |
+|               | payment invoices, signed  |                                  |
+|               | webhooks, and RFC 9457    |                                  |
+|               | error fixtures.           |                                  |
++---------------+---------------------------+----------------------------------+
 
 If you want to add your own provider to this list, please submit a Pull Request to our `repo`_.
 
@@ -148,3 +153,5 @@ In order to be included, your provider must satisfy these requirements:
 .. _faker-galactic: https://pypi.org/project/faker-galactic/
 .. _faker-ja-extended: https://pypi.org/project/faker-ja-extended/
 .. _faker-vedic-astrology: https://pypi.org/project/faker-vedic-astrology-birth-chart/
+.. _Paymos: https://paymos.io/
+.. _faker-paymos: https://pypi.org/project/faker-paymos/
