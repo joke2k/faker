@@ -59,11 +59,11 @@ class Provider(SsnProvider):
         ik += f"{birthday:%y%m%d}{self.generator.random.randrange(999):03}"
         return ik + str(checksum([int(ch) for ch in ik]))
 
-    vat_id_formats = ("EE#########",)
-
     def vat_id(self) -> str:
         """
         http://ec.europa.eu/taxation_customs/vies/faq.html#item_11
-        :return: A random Estonian VAT ID
+        :return: A random Estonian VAT ID with a valid check digit
         """
-        return self.bothify(self.random_element(self.vat_id_formats))
+        digits = self.numerify("########")
+        total = sum(weight * int(digit) for weight, digit in zip((3, 7, 1, 3, 7, 1, 3, 7), digits))
+        return f"EE{digits}{-total % 10}"

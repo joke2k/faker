@@ -12,8 +12,14 @@ import pytest
 
 from stdnum.ar import cuit as ar_cuit
 from stdnum.bg import vat as bg_vat
+from stdnum.ee import kmkr as ee_vat
 from stdnum.gb import vat as gb_vat
+from stdnum.hr import oib as hr_vat
+from stdnum.hu import anum as hu_vat
 from stdnum.kr import rrn as kr_rrn
+from stdnum.lu import tva as lu_vat
+from stdnum.pt import nif as pt_vat
+from stdnum.si import ddv as si_vat
 from stdnum.ve.rif import calc_check_digit as ve_rif_stdnum_check_digit
 from stdnum.ve.rif import is_valid as ve_rif_is_valid
 from validators.i18n.es import es_cif as is_cif
@@ -90,6 +96,26 @@ class TestAzAz(unittest.TestCase):
     def check_length(self):
         for sample in self.samples:
             assert len(sample) == 7
+
+
+@pytest.mark.parametrize(
+    "locale, pattern, vat",
+    [
+        ("et_EE", r"EE\d{9}", ee_vat),
+        ("hr_HR", r"HR\d{11}", hr_vat),
+        ("hu_HU", r"HU\d{8}", hu_vat),
+        ("lb_LU", r"LU\d{8}", lu_vat),
+        ("pt_PT", r"PT\d{9}", pt_vat),
+        ("sl_SI", r"SI\d{8}", si_vat),
+    ],
+)
+def test_vat_id_check_digits(locale, pattern, vat):
+    fake = Faker(locale)
+    fake.seed_instance(0)
+    for _ in range(1000):
+        vat_id = fake.vat_id()
+        assert re.fullmatch(pattern, vat_id)
+        assert vat.is_valid(vat_id)
 
 
 class TestBgBG(unittest.TestCase):

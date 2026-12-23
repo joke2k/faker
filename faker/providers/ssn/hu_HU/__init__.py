@@ -125,11 +125,11 @@ class Provider(SsnProvider):
 
         return vdig + str(int(K))
 
-    vat_id_formats = ("HU########",)
-
     def vat_id(self) -> str:
         """
         http://ec.europa.eu/taxation_customs/vies/faq.html#item_11
-        :return: A random Hungarian VAT ID
+        :return: A random Hungarian VAT ID with a valid check digit
         """
-        return self.bothify(self.random_element(self.vat_id_formats))
+        digits = self.numerify("%######")
+        total = sum(weight * int(digit) for weight, digit in zip((9, 7, 3, 1, 9, 7, 3), digits))
+        return f"HU{digits}{-total % 10}"

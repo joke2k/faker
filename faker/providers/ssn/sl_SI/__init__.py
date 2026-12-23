@@ -6,12 +6,14 @@ class Provider(BaseProvider):
     A Faker provider for the Slovenian VAT IDs
     """
 
-    vat_id_formats = ("SI########",)
-
     def vat_id(self) -> str:
         """
         http://ec.europa.eu/taxation_customs/vies/faq.html#item_11
-        :return: a random Slovenian VAT ID
+        :return: a random Slovenian VAT ID with a valid check digit
         """
-
-        return self.bothify(self.random_element(self.vat_id_formats))
+        while True:
+            digits = self.numerify("%######")
+            total = sum(weight * int(digit) for weight, digit in zip(range(8, 1, -1), digits))
+            # numbers with a remainder of 0 are not issued
+            if total % 11:
+                return f"SI{digits}{-total % 11 % 10}"
