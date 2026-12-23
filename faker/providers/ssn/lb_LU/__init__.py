@@ -6,12 +6,10 @@ class Provider(BaseProvider):
     A Faker provider for the Luxembourgish VAT IDs
     """
 
-    vat_id_formats = ("LU########",)
-
     def vat_id(self) -> str:
         """
         http://ec.europa.eu/taxation_customs/vies/faq.html#item_11
-        :return: a random Luxembourgish VAT ID
+        :return: a random Luxembourgish VAT ID with valid check digits
         """
-
-        return self.bothify(self.random_element(self.vat_id_formats))
+        digits = self.numerify("%#####")
+        return f"LU{digits}{int(digits) % 89:02d}"
