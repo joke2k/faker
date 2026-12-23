@@ -1529,6 +1529,14 @@ class TestHiIn:
             assert isinstance(state, str)
             assert state in HiInAddressProvider.states
 
+    def test_states_are_current(self):
+        states = HiInAddressProvider.states
+        assert len(states) == len(set(states)) == 36
+        for old_name in ("उडीसा", "उत्तरांचल", "दमन और दीव", "पांडिचेरी"):
+            assert old_name not in states
+        for name in ("ओडिशा", "उत्तराखंड", "झारखंड", "तेलंगाना", "लद्दाख"):
+            assert name in states
+
 
 class TestHrHr:
     """Test hr_HR address provider methods"""
