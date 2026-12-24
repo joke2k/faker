@@ -742,6 +742,9 @@ class TestViVn:
         for _ in range(num_samples):
             pricetag = faker.pricetag()
             assert isinstance(pricetag, str)
+            # Thousands are grouped with periods, there is no fractional
+            # part, and the symbol follows the amount: "1.234.568 ₫".
+            assert re.fullmatch(r"\d{1,3}(?:\.\d{3})+\N{NO-BREAK SPACE}₫", pricetag)
 
 
 class TestMkMk:
