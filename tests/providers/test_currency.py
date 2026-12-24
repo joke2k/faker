@@ -679,9 +679,11 @@ class TestTrTr:
         cls.provider = TrTrCurrencyProvider
 
     def test_pricetag(self, faker, num_samples):
+        pattern = re.compile(r"\d{1,3}(?:\.\d{3})*,\d{2} ₺")
         for _ in range(num_samples):
             pricetag = faker.pricetag()
             assert isinstance(pricetag, str)
+            assert pattern.fullmatch(pricetag)
 
 
 class TestUkUa(TestCurrencyProvider):
