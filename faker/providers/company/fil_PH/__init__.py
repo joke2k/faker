@@ -91,4 +91,4 @@ class Provider(EnPhProvider):
         return super().catch_phrase()
 
     def catch_phrase(self) -> str:
-        return self.random_element(self.catch_phrase_formats)
+        return self.generator.parse(self.random_element(self.catch_phrase_formats))
