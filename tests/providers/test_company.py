@@ -197,6 +197,13 @@ class TestFiFi:
 class TestFilPh(TestEnPh):
     """Test fil_PH company provider methods"""
 
+    def test_catch_phrase(self, faker, num_samples):
+        filipino_starts = ("Ang ", "Serbisyong ", "Kahit kailan, ")
+        catch_phrases = [faker.catch_phrase() for _ in range(num_samples)]
+        assert not any("{{" in catch_phrase for catch_phrase in catch_phrases)
+        assert any(catch_phrase.startswith(filipino_starts) for catch_phrase in catch_phrases)
+        assert any(not catch_phrase.startswith(filipino_starts) for catch_phrase in catch_phrases)
+
     def test_PH_random_good_service_adjective_chain(self, faker, num_samples):
         for _ in range(num_samples):
             adjectives = faker.random_good_service_adjective_chain().split(" at ")
