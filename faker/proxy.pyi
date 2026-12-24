@@ -4865,6 +4865,18 @@ class Faker:
 
     def middle_name_female(self) -> str: ...
     def middle_name_male(self) -> str: ...
+    def landline_operator_digit(self) -> str:
+        """
+        :example: '2'
+        """
+        ...
+
+    def mobile_code(self) -> str:
+        """
+        :example: '77'
+        """
+        ...
+
     def org_and_vat_id(self, long: bool = ..., dash: bool = ...) -> Tuple[str, str]:
         """
         Returns matching Org ID and VAT number
