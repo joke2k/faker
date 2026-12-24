@@ -528,6 +528,19 @@ class TestPtBr:
             assert pattern.fullmatch(service)
 
 
+class TestSiLk:
+    """Test si_LK phone number provider methods"""
+
+    def test_phone_number(self, faker, num_samples):
+        mobile: Pattern = re.compile(r"(?:0|\+94)7[0-25-8]\d{7}")
+        landline: Pattern = re.compile(
+            r"(?:0|\+94)(?:11|2[13-7]|3[1-8]|4[157]|5[12457]|6[35-7]|[89]1)[2347]\d{6}",
+        )
+        for _ in range(num_samples):
+            phone_number = faker.phone_number().replace(" ", "")
+            assert mobile.fullmatch(phone_number) or landline.fullmatch(phone_number)
+
+
 class TestSkSk:
     """Test sk_SK phone number provider methods"""
 
