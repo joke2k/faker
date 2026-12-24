@@ -128,9 +128,17 @@ class TestAzAz:
 class TestBnBd:
     """Test bn_BD phone number provider methods"""
 
+    to_ascii_digits = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+
+    def test_phone_number(self, faker, num_samples):
+        pattern: Pattern = re.compile(r"(?:\+880|0)1[3-9]\d{8}|\+8802[23]\d{8}")
+        for _ in range(num_samples):
+            phone_number = faker.phone_number()
+            assert not re.search(r"[0-9]", phone_number)
+            assert pattern.fullmatch(re.sub(r"[ -]", "", phone_number.translate(self.to_ascii_digits)))
+
     def test_country_calling_codes(self):
-        to_ascii_digits = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
-        codes = tuple(code.translate(to_ascii_digits) for code in BnBdPhoneNumberProvider.country_calling_codes)
+        codes = tuple(code.translate(self.to_ascii_digits) for code in BnBdPhoneNumberProvider.country_calling_codes)
         assert "+880" in codes
         assert codes == PhoneNumberProvider.country_calling_codes
 
