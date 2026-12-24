@@ -3,6 +3,7 @@ import re
 from typing import Pattern
 
 from faker.providers.phone_number import Provider as PhoneNumberProvider
+from faker.providers.phone_number.bn_BD import Provider as BnBdPhoneNumberProvider
 from faker.providers.phone_number.de_AT import Provider as DeAtPhoneNumberProvider
 from faker.providers.phone_number.de_CH import Provider as DeChPhoneNumberProvider
 from faker.providers.phone_number.en_PH import Provider as EnPhPhoneNumberProvider
@@ -122,6 +123,24 @@ class TestAzAz:
             landline_number = faker.landline_number()
             assert isinstance(landline_number, str)
             assert self.landline_patterns.fullmatch(landline_number)
+
+
+class TestBnBd:
+    """Test bn_BD phone number provider methods"""
+
+    to_ascii_digits = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
+
+    def test_phone_number(self, faker, num_samples):
+        pattern: Pattern = re.compile(r"(?:\+880|0)1[3-9]\d{8}|\+8802[23]\d{8}")
+        for _ in range(num_samples):
+            phone_number = faker.phone_number()
+            assert not re.search(r"[0-9]", phone_number)
+            assert pattern.fullmatch(re.sub(r"[ -]", "", phone_number.translate(self.to_ascii_digits)))
+
+    def test_country_calling_codes(self):
+        codes = tuple(code.translate(self.to_ascii_digits) for code in BnBdPhoneNumberProvider.country_calling_codes)
+        assert "+880" in codes
+        assert codes == PhoneNumberProvider.country_calling_codes
 
 
 class TestCsCz:
