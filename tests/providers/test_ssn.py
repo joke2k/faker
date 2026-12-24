@@ -12,6 +12,7 @@ import pytest
 
 from stdnum.ar import cuit as ar_cuit
 from stdnum.bg import vat as bg_vat
+from stdnum.cz import dic as cz_dic
 from stdnum.gb import vat as gb_vat
 from stdnum.kr import rrn as kr_rrn
 from stdnum.ve.rif import calc_check_digit as ve_rif_stdnum_check_digit
@@ -116,6 +117,11 @@ class TestCsCZ(unittest.TestCase):
     def test_vat_id(self):
         for _ in range(100):
             assert re.search(r"^CZ\d{8,10}$", self.fake.vat_id())
+
+    def test_vat_id_checksum(self):
+        for _ in range(1000):
+            vat_id = self.fake.vat_id()
+            assert cz_dic.is_valid(vat_id), vat_id
 
     def test_birth_number(self):
         for _ in range(2000):
