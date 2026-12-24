@@ -52,6 +52,7 @@ from faker.providers.address.pt_BR import Provider as PtBrAddressProvider
 from faker.providers.address.pt_PT import Provider as PtPtAddressProvider
 from faker.providers.address.ro_RO import Provider as RoRoAddressProvider
 from faker.providers.address.ru_RU import Provider as RuRuAddressProvider
+from faker.providers.address.si_LK import Provider as SiLkAddressProvider
 from faker.providers.address.sk_SK import Provider as SkSkAddressProvider
 from faker.providers.address.sl_SI import Provider as SlSiAddressProvider
 from faker.providers.address.sv_SE import Provider as SvSeAddressProvider
@@ -2495,6 +2496,36 @@ class TestRuRu:
         with title_patch, suffix_patch:
             result = faker.street_name()
             assert result == expected
+
+
+class TestSiLk:
+    """Test si_LK address provider methods"""
+
+    def test_city(self, faker, num_samples):
+        for _ in range(num_samples):
+            assert faker.city() in SiLkAddressProvider.city_postcodes
+
+    def test_postcode(self, faker, num_samples):
+        for _ in range(num_samples):
+            postcode = faker.postcode()
+            assert re.fullmatch(r"\d{5}", postcode)
+            assert postcode in SiLkAddressProvider.city_postcodes.values()
+
+    def test_district(self, faker, num_samples):
+        for _ in range(num_samples):
+            assert faker.district() in SiLkAddressProvider.districts
+
+    def test_province(self, faker, num_samples):
+        for _ in range(num_samples):
+            assert faker.province() in SiLkAddressProvider.provinces
+            assert faker.administrative_unit() in SiLkAddressProvider.provinces
+
+    def test_address_uses_the_postcode_of_the_city(self, faker, num_samples):
+        for _ in range(num_samples):
+            street_address, postal_town = faker.address().split("\n")
+            city, postcode = postal_town.rsplit(" ", 1)
+            assert street_address.startswith("අංක ")
+            assert SiLkAddressProvider.city_postcodes[city] == postcode
 
 
 class TestSkSk:
