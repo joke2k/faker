@@ -347,6 +347,8 @@ class Provider(BaseProvider):
         """
         if prefix is None:
             prefix = self.random_element(self.unix_device_prefixes)
+        if prefix == "mmcblk":
+            return f"/dev/mmcblk{self.random_digit()}"
         suffix: str = self.random_element(string.ascii_lowercase)
         path = f"/dev/{prefix}{suffix}"
         return path
@@ -361,5 +363,7 @@ class Provider(BaseProvider):
         :sample: prefix='mmcblk'
         """
         path: str = self.unix_device(prefix=prefix)
+        if prefix == "mmcblk":
+            return f"{path}p{self.random_digit_not_null()}"
         path += str(self.random_digit())
         return path
