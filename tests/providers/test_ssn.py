@@ -11,6 +11,7 @@ import freezegun
 import pytest
 
 from stdnum.ar import cuit as ar_cuit
+from stdnum.at import uid as at_uid
 from stdnum.bg import vat as bg_vat
 from stdnum.gb import vat as gb_vat
 from stdnum.kr import rrn as kr_rrn
@@ -135,6 +136,11 @@ class TestDeAT(unittest.TestCase):
     def test_vat_id(self):
         for _ in range(100):
             assert re.search(r"^ATU\d{8}$", self.fake.vat_id())
+
+    def test_vat_id_checksum(self):
+        for _ in range(1000):
+            vat_id = self.fake.vat_id()
+            assert at_uid.is_valid(vat_id), vat_id
 
     def test_ssn(self):
         for _ in range(100):
