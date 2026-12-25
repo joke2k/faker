@@ -475,9 +475,9 @@ class Provider(BaseProvider):
         _value_types: TypesNames = [
             t if isinstance(t, str) else getattr(t, "__name__", type(t).__name__).lower()
             for t in _value_types
-            # avoid recursion
-            if t not in ["iterable", "list", "tuple", "dict", "set"]
         ]
+        # Avoid recursive providers for both names and built-in types.
+        _value_types = [t for t in _value_types if t not in ("iterable", "list", "tuple", "dict", "set")]
         if not _value_types:
             _value_types = self.default_value_types  # type: ignore
 
