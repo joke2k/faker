@@ -5,6 +5,7 @@ from typing import Pattern
 from unittest.mock import patch
 
 import pytest
+
 from faker.providers.company.ar_DZ import Provider as ArDzCompanyProvider
 from faker.providers.company.az_AZ import Provider as AzAzCompanyProvider
 from faker.providers.company.de_AT import Provider as DeAtCompanyProvider
@@ -384,6 +385,7 @@ class TestJaJp:
             )
             assert any(category in company for category in JaJpCompanyProvider.company_categories)
 
+
 class TestKaGe:
     """Test ka_GE company provider methods"""
 
@@ -411,10 +413,6 @@ class TestKaGe:
             assert len(words) == 3
             for word, group in zip(words, KaGeCompanyProvider.bsWords):
                 assert word in group
-
-
-
-
 
 
 class TestKoKr:
