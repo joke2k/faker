@@ -5,7 +5,6 @@ from typing import Pattern
 from unittest.mock import patch
 
 import pytest
-
 from faker.providers.company.ar_DZ import Provider as ArDzCompanyProvider
 from faker.providers.company.az_AZ import Provider as AzAzCompanyProvider
 from faker.providers.company.de_AT import Provider as DeAtCompanyProvider
@@ -20,6 +19,7 @@ from faker.providers.company.hu_HU import Provider as HuHuCompanyProvider
 from faker.providers.company.hy_AM import Provider as HyAmCompanyProvider
 from faker.providers.company.it_IT import Provider as ItItCompanyProvider
 from faker.providers.company.ja_JP import Provider as JaJpCompanyProvider
+from faker.providers.company.ka_GE import Provider as KaGeCompanyProvider
 from faker.providers.company.ko_KR import Provider as KoKrCompanyProvider
 from faker.providers.company.mk_MK import Provider as MkMKCompanyProvider
 from faker.providers.company.nl_BE import Provider as NlBeCompanyProvider
@@ -383,6 +383,38 @@ class TestJaJp:
                 for prefix in JaJpCompanyProvider.company_prefixes
             )
             assert any(category in company for category in JaJpCompanyProvider.company_categories)
+
+class TestKaGe:
+    """Test ka_GE company provider methods"""
+
+    def test_company(self, faker, num_samples):
+        for _ in range(num_samples):
+            company = faker.company()
+            assert isinstance(company, str)
+            assert company.split()[0] in KaGeCompanyProvider.company_suffixes
+
+    def test_company_suffix(self, faker, num_samples):
+        for _ in range(num_samples):
+            suffix = faker.company_suffix()
+            assert suffix in KaGeCompanyProvider.company_suffixes
+
+    def test_catch_phrase(self, faker, num_samples):
+        for _ in range(num_samples):
+            words = faker.catch_phrase().split()
+            assert len(words) == 3
+            for word, group in zip(words, KaGeCompanyProvider.catch_phrase_words):
+                assert word in group
+
+    def test_bs(self, faker, num_samples):
+        for _ in range(num_samples):
+            words = faker.bs().split()
+            assert len(words) == 3
+            for word, group in zip(words, KaGeCompanyProvider.bsWords):
+                assert word in group
+
+
+
+
 
 
 class TestKoKr:
