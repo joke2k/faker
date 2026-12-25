@@ -787,6 +787,12 @@ class TestMiscProvider:
             assert row[0:9].strip() == "FooBarBaz"
             assert row[9:18].strip() == "FooBarBAR"
 
+    def test_fixed_width_date_object(self, faker):
+        faker.seed_instance(7)
+        expected = faker.date_object().isoformat()
+        faker.seed_instance(7)
+        assert faker.fixed_width([(12, "date_object")], num_rows=1, align="right") == expected.rjust(12)
+
     def test_fixed_width_invalid_arguments_type(self, faker_with_foobar):
         kwargs = {
             "data_columns": [(9, "foo_bar", ["wrong"])],
