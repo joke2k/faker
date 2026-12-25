@@ -13,6 +13,7 @@ import pytest
 from stdnum.ar import cuit as ar_cuit
 from stdnum.bg import vat as bg_vat
 from stdnum.gb import vat as gb_vat
+from stdnum.ie import vat as ie_vat
 from stdnum.kr import rrn as kr_rrn
 from stdnum.ve.rif import calc_check_digit as ve_rif_stdnum_check_digit
 from stdnum.ve.rif import is_valid as ve_rif_is_valid
@@ -415,6 +416,18 @@ class TestEnPh(unittest.TestCase):
     def test_PH_umid(self):
         for i in range(self.num_sample_runs):
             assert self.umid_pattern.match(self.fake.umid())
+
+
+class TestEnIE(unittest.TestCase):
+    def setUp(self):
+        self.fake = Faker("en_IE")
+        Faker.seed(0)
+
+    def test_vat_id(self):
+        for _ in range(100):
+            vat_id = self.fake.vat_id()
+            assert re.fullmatch(r"IE\d([A-Z]\d{5}[A-W]|\d{6}[A-W][A-I]?)", vat_id)
+            assert ie_vat.is_valid(vat_id)
 
 
 class TestEnUS(unittest.TestCase):
