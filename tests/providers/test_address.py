@@ -655,6 +655,12 @@ class TestEnIe:
 class TestEnIn:
     """Test en_IN address provider methods"""
 
+    def test_postcode(self, faker, num_samples):
+        for _ in range(num_samples):
+            postcode = faker.postcode()
+            assert isinstance(postcode, str)
+            assert re.fullmatch(r"[1-9]\d{5}", postcode)
+
     def test_city_name(self, faker, num_samples):
         """Tests `city names` are fetched correctly"""
 
@@ -1517,6 +1523,12 @@ class TestHeIl:
 class TestHiIn:
     """Test hi_IN address provider methods"""
 
+    def test_postcode(self, faker, num_samples):
+        for _ in range(num_samples):
+            postcode = faker.postcode()
+            assert isinstance(postcode, str)
+            assert re.fullmatch(r"[1-9]\d{5}", postcode)
+
     def test_city_name(self, faker, num_samples):
         for _ in range(num_samples):
             city_name = faker.city_name()
@@ -2029,6 +2041,12 @@ class TestKoKr:
 
 class TestMrIn:
     """Test mr_IN address provider methods"""
+
+    def test_postcode(self, faker, num_samples):
+        for _ in range(num_samples):
+            postcode = faker.postcode()
+            assert isinstance(postcode, str)
+            assert re.fullmatch(r"[1-9]\d{5}", postcode)
 
     def test_city_name(self, faker, num_samples):
         for _ in range(num_samples):
@@ -2590,6 +2608,12 @@ class TestSvSe:
 
 class TestTaIn:
     """Test ta_IN address provider methods"""
+
+    def test_postcode(self, faker, num_samples):
+        for _ in range(num_samples):
+            postcode = faker.postcode()
+            assert isinstance(postcode, str)
+            assert re.fullmatch(r"[1-9]\d{5}", postcode)
 
     def test_city_name(self, faker, num_samples):
         for _ in range(num_samples):

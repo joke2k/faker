@@ -27,7 +27,8 @@ class Provider(AddressProvider):
         "##/####",
     )
 
-    postcode_formats = ("######",)
+    # The first digit of a PIN code is the postal zone, 1 to 9
+    postcode_formats = ("%#####",)
 
     # Source references (accessed 2026-04-18):
     # - https://en.wikipedia.org/wiki/List_of_cities_in_Maharashtra_by_population (cities)
