@@ -27,7 +27,8 @@ class Provider(AddressProvider):
         "##/####",
     )
 
-    postcode_formats = ("######",)
+    # The first digit of a PIN code is the postal zone, 1 to 9
+    postcode_formats = ("%#####",)
 
     # Source: https://ta.wikipedia.org/wiki/மக்கள்_தொகை_மிகுந்த_இந்திய_நகரங்கள்
     cities = (

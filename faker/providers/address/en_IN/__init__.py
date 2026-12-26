@@ -41,7 +41,8 @@ class Provider(AddressProvider):
 
     building_number_formats = ("H.No. ###", "###", "H.No. ##", "##", "##/##", "##/###")
 
-    postcode_formats = ("######",)
+    # The first digit of a PIN code is the postal zone, 1 to 9
+    postcode_formats = ("%#####",)
 
     cities = (
         "Mumbai",
