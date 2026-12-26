@@ -861,7 +861,9 @@ class TestLoremProvider:
     )
     def test_get_words_list_part_of_speech(self, faker, part_of_speech):
         words_list = faker.get_words_list(part_of_speech=part_of_speech)
-        assert (word in EnUsLoremProvider.parts_of_speech[part_of_speech] for word in words_list)
+        assert words_list
+        allowed = EnUsLoremProvider.parts_of_speech[part_of_speech]
+        assert all(word in allowed for word in words_list)
 
     def test_get_words_list_invalid_part_of_speech(self, faker):
         part_of_speech = "invalid part of speech"
