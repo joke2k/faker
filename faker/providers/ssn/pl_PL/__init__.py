@@ -55,11 +55,9 @@ class Provider(SsnProvider):
 
         return "".join(str(digit) for digit in pesel_digits)
 
-    vat_id_formats = ("PL##########",)
-
     def vat_id(self) -> str:
         """
         http://ec.europa.eu/taxation_customs/vies/faq.html#item_11
-        :return: A random Polish VAT ID
+        :return: A random Polish VAT ID: "PL" followed by a valid NIP
         """
-        return self.bothify(self.random_element(self.vat_id_formats))
+        return "PL" + self.generator.company_vat()
