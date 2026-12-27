@@ -493,6 +493,20 @@ class TestDateTime(unittest.TestCase):
         assert date_start <= random_date
         assert date_end >= random_date
 
+    def test_date_time_between_dates_defaults_to_epoch_start(self):
+        # With no start bound, the documented default is the UNIX epoch,
+        # so an end bound shortly after the epoch must be reachable.
+        datetime_end = datetime(1970, 1, 2, tzinfo=utc)
+
+        for _ in range(10):
+            random_date = self.fake.date_time_between_dates(datetime_end=datetime_end, tzinfo=utc)
+            assert datetime(1970, 1, 1, tzinfo=utc) <= random_date <= datetime_end
+
+    def test_date_between_dates_defaults_to_epoch_start(self):
+        for _ in range(10):
+            random_date = self.fake.date_between_dates(date_end=date(1970, 1, 10))
+            assert date(1969, 12, 31) <= random_date <= date(1970, 1, 10)
+
     def test_date_time_between_long_past_dates(self):
         random_date = self.fake.date_between("-100y", "-50y")
         assert random_date
