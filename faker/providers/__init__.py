@@ -506,6 +506,8 @@ class BaseProvider:
         else:
             if unique:
                 # shortcut
+                if isinstance(elements, (set, frozenset)):
+                    elements = sorted(elements, key=repr)
                 return self.generator.random.sample(elements, length)
             # a list or str is drawn from as is, copying it costs O(n) on every call
             choices = elements if isinstance(elements, (tuple, list, str)) else tuple(elements)

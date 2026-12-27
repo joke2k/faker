@@ -293,6 +293,13 @@ class TestBaseProvider:
         sample = faker.random_sample("abcde", 0)
         assert sample == []
 
+    def test_random_sample_from_set(self, faker):
+        elements = {"new", "paid", "sent"}
+        sample = faker.random_sample(elements, length=2)
+        assert len(sample) == 2
+        assert len(set(sample)) == 2
+        assert set(sample) <= elements
+
     def test_randomize_nb_elements(self, faker, num_samples):
         assert faker.randomize_nb_elements(number=1, le=True, ge=True) == 1
         assert faker.randomize_nb_elements(le=True, ge=True) == 10
