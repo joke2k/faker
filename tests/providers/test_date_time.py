@@ -848,6 +848,30 @@ class TestDateTime(unittest.TestCase):
             change_year(today, -today.year)
 
 
+class TestDaDk(unittest.TestCase):
+    def setUp(self):
+        self.fake = Faker("da_DK")
+        Faker.seed(0)
+
+    def test_month(self):
+        months = {
+            "januar",
+            "februar",
+            "marts",
+            "april",
+            "maj",
+            "juni",
+            "juli",
+            "august",
+            "september",
+            "oktober",
+            "november",
+            "december",
+        }
+        for _ in range(100):
+            assert self.fake.month_name() in months
+
+
 class TestDeAt(unittest.TestCase):
     def setUp(self):
         self.fake = Faker("de_AT")
@@ -1020,6 +1044,30 @@ class TestMrIN(unittest.TestCase):
         assert month in MrINProvider.MONTH_NAMES.values()
 
 
+class TestHuHu(unittest.TestCase):
+    def setUp(self):
+        self.fake = Faker("hu_HU")
+        Faker.seed(0)
+
+    def test_month(self):
+        months = {
+            "január",
+            "február",
+            "március",
+            "április",
+            "május",
+            "június",
+            "július",
+            "augusztus",
+            "szeptember",
+            "október",
+            "november",
+            "december",
+        }
+        for _ in range(100):
+            assert self.fake.month_name() in months
+
+
 class TestHyAm(unittest.TestCase):
     """Tests date_time in the hy_AM locale"""
 
@@ -1180,6 +1228,17 @@ class TestRoRo(unittest.TestCase):
     def test_day(self):
         day = self.fake.day_of_week()
         assert day in RoRoProvider.DAY_NAMES.values()
+
+    def test_day_names(self):
+        assert set(RoRoProvider.DAY_NAMES.values()) == {
+            "duminică",
+            "luni",
+            "marți",
+            "miercuri",
+            "joi",
+            "vineri",
+            "sâmbătă",
+        }
 
     def test_month(self):
         month = self.fake.month_name()
