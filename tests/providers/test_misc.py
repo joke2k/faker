@@ -712,6 +712,14 @@ class TestMiscProvider:
         assert json_data["list"][0] == "FooBars"
         assert json_data["list"][1] == "FooBar"
 
+    @pytest.mark.parametrize("num_rows", [1, 2])
+    def test_json_dict_format_nested_arrays(self, faker_with_foobar, num_rows):
+        columns = {"rows": [["foo_bar", "@fixed"], ({"value": "test_integer:double"}, [True, 0])]}
+        data = json.loads(faker_with_foobar.json(data_columns=columns, num_rows=num_rows))
+
+        expected = {"rows": [["FooBar", "fixed"], [{"value": 2}, [True, 0]]]}
+        assert data == (expected if num_rows == 1 else [expected, expected])
+
     def test_json_dict_format_nested_list_of_objects(self, faker_with_foobar):
         kwargs = {
             "data_columns": {
