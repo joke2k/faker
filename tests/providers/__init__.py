@@ -3,7 +3,6 @@ import string
 
 from collections import OrderedDict
 
-from altair import sample
 import pytest
 
 from faker.providers import BaseProvider
@@ -300,7 +299,6 @@ class TestBaseProvider:
         assert len(sample) == 2
         assert len(set(sample)) == 2
         assert set(sample) <= elements
-
 
     def test_randomize_nb_elements(self, faker, num_samples):
         assert faker.randomize_nb_elements(number=1, le=True, ge=True) == 1
