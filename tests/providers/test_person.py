@@ -1855,6 +1855,7 @@ class TestRuRU(unittest.TestCase):
         assert translit("Анна Андреевна Ахматова") == "Anna Andreevna Akhmatova"
         assert translit("Михаил") == "Mikhail"
         assert translit("Фёдор") == "Fedor"
+        assert translit("Ёлкин") == "Elkin"
         assert translit("Екатерина") == "Yekaterina"
         assert translit("Анастасия") == "Anastasiya"
         assert translit("Юрьевич") == "Yurevich"
