@@ -749,17 +749,17 @@ class Provider(BaseProvider):
                     entry[name] = self._value_format_selection(definition, **kwargs)
             return entry
 
-        def process_dict_structure(data: Union[int, float, bool, Dict[str, Any]]) -> Any:
-            entry: Dict[str, Any] = {}
-
+        def process_dict_structure(data: Union[str, int, float, bool, Dict[str, Any], List, Tuple, Set]) -> Any:
             if isinstance(data, str):
                 return self._value_format_selection(data)
 
+            if isinstance(data, (tuple, list, set)):
+                return [process_dict_structure(item) for item in data]
+
             if isinstance(data, dict):
+                entry: Dict[str, Any] = {}
                 for name, definition in data.items():
-                    if isinstance(definition, (tuple, list, set)):
-                        entry[name] = [process_dict_structure(item) for item in definition]
-                    elif isinstance(definition, (dict, int, float, bool)):
+                    if isinstance(definition, (dict, tuple, list, set, int, float, bool)):
                         entry[name] = process_dict_structure(definition)
                     else:
                         entry[name] = self._value_format_selection(definition)
