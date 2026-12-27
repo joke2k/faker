@@ -27,6 +27,7 @@ from faker.providers.date_time.de_AT import Provider as DeAtProvider
 from faker.providers.date_time.de_DE import Provider as DeDeProvider
 from faker.providers.date_time.el_GR import Provider as ElGrProvider
 from faker.providers.date_time.es_ES import Provider as EsEsProvider
+from faker.providers.date_time.es_MX import Provider as EsMxProvider
 from faker.providers.date_time.fr_DZ import Provider as FrDzProvider
 from faker.providers.date_time.fr_FR import Provider as FrFrProvider
 from faker.providers.date_time.gu_IN import Provider as GuINProvider
@@ -902,6 +903,20 @@ class TestEsEs(unittest.TestCase):
     def test_month(self):
         month = self.fake.month_name()
         assert month in EsEsProvider.MONTH_NAMES.values()
+
+
+class TestEsMx(unittest.TestCase):
+    def setUp(self):
+        self.fake = Faker("es_MX")
+        Faker.seed(0)
+
+    def test_day(self):
+        day = self.fake.day_of_week()
+        assert day in EsMxProvider.DAY_NAMES.values()
+
+    def test_month(self):
+        month = self.fake.month_name()
+        assert month in EsMxProvider.MONTH_NAMES.values()
 
 
 class TestFilPh(unittest.TestCase):
