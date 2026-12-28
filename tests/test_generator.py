@@ -76,6 +76,33 @@ class TestGenerator:
         assert generator.del_arguments("group2") == {"argument1": 3, "argument2": 4}
         assert generator.get_arguments("group2") is None
 
+    def test_arguments_groups_are_not_shared_between_instances(self):
+        first = Faker()
+        second = Faker()
+
+        first.set_arguments("small", {"min_value": 5, "max_value": 10})
+        assert first.get_arguments("small") == {"min_value": 5, "max_value": 10}
+        assert second.get_arguments("small") is None
+        with pytest.raises(AttributeError, match="Unknown argument group 'small'"):
+            second.pystr_format("{{pyint:small}}")
+
+        # A group with the same name on another instance must not clobber
+        # (or be deleted by) the first instance's group.
+        first.set_arguments("range", {"min_value": 1, "max_value": 1})
+        second.set_arguments("range", {"min_value": 99, "max_value": 99})
+        assert first.pystr_format("{{pyint:range}}") == "1"
+        assert second.pystr_format("{{pyint:range}}") == "99"
+
+        first.del_arguments("range")
+        assert first.get_arguments("range") is None
+        assert second.get_arguments("range") == {"min_value": 99, "max_value": 99}
+
+    def test_arguments_group_dict_is_copied_on_set(self, generator):
+        group = {"argument1": 3}
+        generator.set_arguments("group", group)
+        group["argument1"] = 99
+        assert generator.get_arguments("group") == {"argument1": 3}
+
     def test_arguments_group_with_invalid_name(self, generator):
         assert generator.get_arguments("group3") is None
         assert generator.del_arguments("group3") is None
