@@ -5,6 +5,7 @@ import re
 import sys
 import time
 import unittest
+import unittest.mock
 import zoneinfo
 
 from datetime import date, datetime
@@ -846,6 +847,109 @@ class TestDateTime(unittest.TestCase):
         # 0 is an invalid year, so it should still raise a ValueError
         with self.assertRaises(ValueError):
             change_year(today, -today.year)
+
+
+class TestDateTimeMicrosecondBounds(unittest.TestCase):
+    def setUp(self):
+        self.fake = Faker()
+        self.fake.seed_instance(31)
+
+    def test_fractional_datetime_bounds(self):
+        start = datetime(2024, 2, 20, 12, 0, 0, 250000)
+        for method in (self.fake.date_time_between, self.fake.date_time_between_dates):
+            for width in (0.5, 10):
+                end = start + timedelta(seconds=width)
+                with self.subTest(method=method.__name__, width=width):
+                    self.fake.seed_instance(31)
+                    result = method(start, end)
+                    assert start <= result <= end
+
+    def test_fractional_bounds_across_dates_and_timezones(self):
+        tokyo = zoneinfo.ZoneInfo("Asia/Tokyo")
+        for base in (
+            datetime(1960, 1, 1, 12),
+            datetime(1969, 12, 31, 23, 59, 59),
+            datetime(2024, 2, 20, 12),
+            datetime(9999, 12, 30, 12),
+        ):
+            for tz in (None, utc, tokyo):
+                for delta in (
+                    timedelta(0),
+                    timedelta(microseconds=1),
+                    timedelta(microseconds=500000),
+                    timedelta(seconds=10),
+                ):
+                    start = base.replace(microsecond=250000, tzinfo=tz)
+                    end = start + delta
+                    for method in (self.fake.date_time_between, self.fake.date_time_between_dates):
+                        with self.subTest(base=base, tz=tz, delta=delta, method=method.__name__):
+                            result = method(start, end, tzinfo=tz)
+                            assert start <= result <= end
+                            assert result.tzinfo == tz
+                            if delta == timedelta(0):
+                                assert result == start
+
+    def test_fractional_bounds_are_inclusive(self):
+        start = datetime(1969, 12, 31, 23, 59, 59, 999999)
+        end = datetime(1970, 1, 1, 0, 0, 0, 1)
+        for method in (self.fake.date_time_between, self.fake.date_time_between_dates):
+            for index, expected in enumerate((start, end)):
+                with self.subTest(method=method.__name__, expected=expected):
+                    with unittest.mock.patch.object(
+                        self.fake.random, "randint", side_effect=lambda low, high: (low, high)[index]
+                    ):
+                        assert method(start, end) == expected
+
+    def test_fractional_bounds_convert_timezones(self):
+        tokyo = zoneinfo.ZoneInfo("Asia/Tokyo")
+        start = datetime(2024, 2, 20, 21, 0, 0, 250000, tzinfo=tokyo)
+        end = start + timedelta(seconds=2)
+        expected_start = datetime(2024, 2, 20, 12, 0, 0, 250000)
+        expected_end = expected_start + timedelta(seconds=2)
+        for method in (self.fake.date_time_between, self.fake.date_time_between_dates):
+            with self.subTest(method=method.__name__):
+                naive = method(start, end)
+                assert expected_start <= naive <= expected_end
+                aware = method(start, end, tzinfo=utc)
+                assert aware.tzinfo == utc
+                assert start <= aware <= end
+
+    @freezegun.freeze_time("2024-02-20 12:00:00.750000")
+    def test_fractional_bounds_with_mixed_input_types(self):
+        now = datetime(2024, 2, 20, 12, 0, 0, 750000)
+        timestamp = int((now - datetime(1970, 1, 1)).total_seconds())
+        cases = [
+            (now, date(2024, 2, 21), now, datetime(2024, 2, 21)),
+            (date(2024, 2, 20), now, datetime(2024, 2, 20), now),
+            (now, timestamp + 2, now, datetime(2024, 2, 20, 12, 0, 2)),
+            (timestamp, now, datetime(2024, 2, 20, 12), now),
+            (now, "now", now, now),
+            (now, "+1s", now, now + timedelta(seconds=1)),
+            (timedelta(seconds=-1), now, now - timedelta(seconds=1), now),
+            ("-1s", now, now - timedelta(seconds=1), now),
+        ]
+        for method in (self.fake.date_time_between, self.fake.date_time_between_dates):
+            for start, end, expected_start, expected_end in cases:
+                with self.subTest(method=method.__name__, start=start, end=end):
+                    result = method(start, end)
+                    assert expected_start <= result <= expected_end
+                    if expected_start == expected_end:
+                        assert result == expected_start
+
+        assert self.fake.date_time_between_dates(now, None) == now
+
+    def test_fractional_bounds_reversed(self):
+        start = datetime(2024, 2, 20, 12, 0, 10, 250000)
+        end = datetime(2024, 2, 20, 12, 0, 0, 250000)
+        with pytest.raises(ValueError):
+            self.fake.date_time_between_dates(start, end)
+
+    @freezegun.freeze_time("1999-12-31 23:59:59.500000")
+    def test_current_period_during_last_fractional_second(self):
+        for period in ("month", "year", "decade", "century"):
+            with self.subTest(period=period):
+                result = getattr(self.fake, f"date_time_this_{period}")(before_now=False, after_now=True, tzinfo=utc)
+                assert result == datetime(1999, 12, 31, 23, 59, 59, tzinfo=utc)
 
 
 class TestDeAt(unittest.TestCase):
