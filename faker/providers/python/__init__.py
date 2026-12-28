@@ -5,6 +5,7 @@ import warnings
 
 from decimal import Decimal
 from enum import Enum
+from fractions import Fraction
 from typing import Any, Dict, Iterable, Iterator, List, Optional, Set, Tuple, Type, TypeVar, Union, cast, no_type_check
 
 from faker.typing import BasicNumber
@@ -237,22 +238,64 @@ class Provider(BaseProvider):
         # When only one bound is set, use the exceeded amount as the variance bound.
         # When positive=True without explicit min_value, treat min_value as 0.
         effective_min = 0 if (positive and min_value is None) else min_value
+        strict_min = bool(positive and min_value is None)
         if max_value is not None and result > max_value:
-            exceeded_by = result - max_value
-            if effective_min is not None:
-                variance_bound = max_value - effective_min
-            else:
-                variance_bound = exceeded_by
-            result = result - (exceeded_by + self.generator.random.uniform(0, variance_bound))
-        if effective_min is not None and result < effective_min:
-            below_by = effective_min - result
-            if max_value is not None:
-                variance_bound = max_value - effective_min
-            else:
-                variance_bound = below_by
-            result = result + (below_by + self.generator.random.uniform(0, variance_bound))
+            high_bound = Fraction(str(max_value))
+            low_bound = (
+                Fraction(str(effective_min)) if effective_min is not None else 2 * high_bound - Fraction(str(result))
+            )
+            result = self._sample_bounded_float(
+                low_bound,
+                high_bound,
+                right_digits,
+                strict_min=strict_min,
+                expand_low=effective_min is None,
+            )
+        elif effective_min is not None and result < effective_min:
+            low_bound = Fraction(str(effective_min))
+            high_bound = Fraction(str(max_value)) if max_value is not None else 2 * low_bound - Fraction(str(result))
+            result = self._sample_bounded_float(
+                low_bound,
+                high_bound,
+                right_digits,
+                strict_min=strict_min,
+                expand_high=max_value is None,
+            )
 
         return result
+
+    def _sample_bounded_float(
+        self,
+        low: Fraction,
+        high: Fraction,
+        right_digits: int,
+        strict_min: bool = False,
+        expand_low: bool = False,
+        expand_high: bool = False,
+    ) -> float:
+        scale = 10**right_digits
+        min_scaled = math.floor(low * scale) + 1 if strict_min else math.ceil(low * scale)
+        max_scaled = math.floor(high * scale)
+
+        if min_scaled > max_scaled:
+            if expand_low:
+                min_scaled = max_scaled
+            elif expand_high:
+                max_scaled = min_scaled
+            else:
+                low_float = float(low)
+                high_float = float(high)
+                if strict_min:
+                    value = self.generator.random.uniform(high_float, low_float)
+                    return high_float if value <= low_float else min(value, high_float)
+                return min(max(self.generator.random.uniform(low_float, high_float), low_float), high_float)
+
+        scaled = self.generator.random.randint(min_scaled, max_scaled)
+        if right_digits == 0:
+            return float(scaled)
+        quotient, remainder = divmod(abs(scaled), scale)
+        sign = "-" if scaled < 0 else ""
+        return float(f"{sign}{quotient}.{remainder:0{right_digits}d}")
 
     def _safe_random_int(self, min_value: float, max_value: float, positive: bool) -> int:
         orig_min_value = min_value
