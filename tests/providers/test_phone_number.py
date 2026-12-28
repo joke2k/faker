@@ -669,3 +669,36 @@ class TestZhCn:
     def test_phonenumber_prefix(self, faker, num_samples):
         for _ in range(num_samples):
             assert faker.phonenumber_prefix() in ZhCnPhoneNumberProvider.phonenumber_prefixes
+
+
+class TestZhTw:
+    """Test zh_TW phone number provider methods"""
+
+    mobile_pattern: Pattern = re.compile(r"09[0-8]\d(?:\d{6}|-\d{6})")
+    landline_pattern: Pattern = re.compile(r"(?:\((?P<area>0\d{1,3})\) |(?P<area_plain>0\d{1,3})[- ])(?P<number>\d+)")
+    # Subscriber numbers allowed for each area code
+    subscriber_patterns = {
+        "02": r"[2-8]\d{7}",
+        "03": r"[2-9]\d{6}",
+        "037": r"[2-9]\d{5}",
+        "04": r"[23]\d{7}|[78]\d{6}",
+        "049": r"[2-7]\d{6}",
+        "05": r"[2-7]\d{6}",
+        "06": r"[2-79]\d{6}",
+        "07": r"[2-9]\d{6}",
+        "08": r"[78]\d{6}",
+        "082": r"[3578]\d{5}",
+        "0836": r"[25-9]\d{4}",
+        "089": r"[2-9]\d{5}",
+    }
+
+    def test_phone_number(self, faker, num_samples):
+        for _ in range(num_samples):
+            phone_number = faker.phone_number()
+            assert isinstance(phone_number, str)
+            if self.mobile_pattern.fullmatch(phone_number):
+                continue
+            match = self.landline_pattern.fullmatch(phone_number)
+            assert match, phone_number
+            area_code = match.group("area") or match.group("area_plain")
+            assert re.fullmatch(self.subscriber_patterns[area_code], match.group("number")), phone_number
