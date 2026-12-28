@@ -571,7 +571,7 @@ class TestRuRu:
             ogrn = faker.businesses_ogrn()
             assert len(ogrn) == 13
             assert ogrn[0] in ("1", "5")
-            assert 1 <= int(ogrn[1:3]) <= max_year
+            assert 2 <= int(ogrn[1:3]) <= max_year
             assert 1 <= int(ogrn[3:5]) <= 92
             assert int(ogrn[:-1]) % 11 % 10 == int(ogrn[-1])
 
@@ -581,7 +581,7 @@ class TestRuRu:
             ogrn = faker.individuals_ogrn()
             assert len(ogrn) == 15
             assert ogrn[0] == "3"
-            assert 1 <= int(ogrn[1:3]) <= max_year
+            assert 4 <= int(ogrn[1:3]) <= max_year
             assert 1 <= int(ogrn[3:5]) <= 92
             assert int(ogrn[:-1]) % 13 % 10 == int(ogrn[-1])
 
