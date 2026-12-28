@@ -28,6 +28,17 @@ class Generator:
     def __init__(self, **config: Dict) -> None:
         self.providers: List["BaseProvider"] = []
         self.__config = dict(list(self.__config.items()) + list(config.items()))
+        # Argument groups are per-instance state. The shallow copy above
+        # would otherwise share the class-level ``arguments`` dict (and any
+        # group dicts passed in via ``config``) between every Generator,
+        # so set_arguments()/del_arguments() on one instance would leak
+        # into all the others.
+        arguments = self.__config.get("arguments")
+        if isinstance(arguments, dict):
+            self.__config["arguments"] = {
+                group: dict(group_arguments) if isinstance(group_arguments, dict) else group_arguments
+                for group, group_arguments in arguments.items()
+            }
         self.__random = random
 
     def add_provider(self, provider: Union["BaseProvider", Type["BaseProvider"]]) -> None:
@@ -119,7 +130,7 @@ class Generator:
             self.__config["arguments"][group] = {}
 
         if isinstance(argument, dict):
-            self.__config["arguments"][group] = argument
+            self.__config["arguments"][group] = dict(argument)
         elif not isinstance(argument, str):
             raise ValueError("Arguments must be either a string or dictionary")
         else:
