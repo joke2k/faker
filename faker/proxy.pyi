@@ -605,7 +605,9 @@ class Faker:
         create an EAN-8 or an EAN-13 barcode respectively.
 
         If a value for ``prefixes`` is specified, the result will begin with one
-        of the sequences in ``prefixes``.
+        of the sequences in ``prefixes``. Each prefix must be shorter than
+        ``length`` to leave room for the check digit, or a :class:`ValueError`
+        is raised.
 
         :sample: length=13
         :sample: length=8
@@ -628,6 +630,7 @@ class Faker:
 
         If a value for ``prefixes`` is specified, the result will begin with one
         of the sequences in ``prefixes`` and will ignore ``leading_zero``.
+        Each prefix can contain at most twelve digits.
 
         This method uses the standard barcode provider's |ean13| under the
         hood with the ``prefixes`` argument set to the correct value to attain
@@ -660,7 +663,8 @@ class Faker:
         explicitly set to ``8``.
 
         If a value for ``prefixes`` is specified, the result will begin with one
-        of the sequences in ``prefixes``.
+        of the sequences in ``prefixes``. Each prefix can contain at most seven
+        digits.
 
         :sample:
         :sample: prefixes=('00',)

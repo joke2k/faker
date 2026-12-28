@@ -54,6 +54,7 @@ class Provider(BarcodeProvider):
 
         If a value for ``prefixes`` is specified, the result will begin with one
         of the sequences in ``prefixes`` and will ignore ``leading_zero``.
+        Each prefix can contain at most twelve digits.
 
         This method uses the standard barcode provider's |ean13| under the
         hood with the ``prefixes`` argument set to the correct value to attain
