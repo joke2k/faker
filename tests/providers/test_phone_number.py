@@ -528,6 +528,20 @@ class TestPtBr:
             assert pattern.fullmatch(service)
 
 
+class TestRuRu:
+    """Test ru_RU phone number provider methods"""
+
+    def test_phone_number(self, faker, num_samples):
+        for _ in range(num_samples):
+            phone_number = faker.phone_number()
+            digits = "".join(c for c in phone_number if c.isdigit())
+            assert len(digits) == 11
+            assert digits[0] in "78"
+            # Blocks 000-099, 600-699 and 700-799 are allocated
+            # exclusively to Kazakhstan under the shared +7 code.
+            assert digits[1] not in "067", phone_number
+
+
 class TestSkSk:
     """Test sk_SK phone number provider methods"""
 
