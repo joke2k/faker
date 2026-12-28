@@ -4,7 +4,7 @@ from .. import BaseProvider
 
 localized = True
 
-PrefixType = Tuple[Union[int, str, Tuple[Union[int, str], ...]], ...]
+PrefixType = Tuple[Union[str, Tuple[Union[int, str], ...]], ...]
 
 
 class Provider(BaseProvider):
@@ -24,7 +24,7 @@ class Provider(BaseProvider):
         code = [self.random_digit() for _ in range(length - 1)]
 
         if prefixes:
-            prefix: str = self.random_element(prefixes)  # type: ignore[assignment]
+            prefix = self.random_element(prefixes)
             code[: len(prefix)] = map(int, prefix)
 
         if length == 8:
