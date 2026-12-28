@@ -1142,7 +1142,7 @@ class Provider(CompanyProvider):
         (ru. основной государственный регистрационный номер, ОГРН).
         """
         sign: str = self.random_element(("1", "5"))
-        year: str = "%02d" % self.random_int(min=1, max=datetime.now().year - 2000)
+        year: str = "%02d" % self.random_int(min=2, max=datetime.now().year - 2000)
         region: str = "%02d" % self.random_int(min=1, max=92)
         tail: str = "%07d" % self.random_int(min=1, max=9999999)
 
@@ -1155,7 +1155,7 @@ class Provider(CompanyProvider):
         Returns primary state registration number for individuals
         (ru. основной государственный регистрационный номер, ОГРН).
         """
-        year: str = "%02d" % self.random_int(min=1, max=datetime.now().year - 2000)
+        year: str = "%02d" % self.random_int(min=4, max=datetime.now().year - 2000)
         region: str = "%02d" % self.random_int(min=1, max=92)
         tail: str = "%09d" % self.random_int(min=1, max=999999999)
 
