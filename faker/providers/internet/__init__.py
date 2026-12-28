@@ -723,7 +723,10 @@ class Provider(BaseProvider):
         path = self.uri_path(deep=deep)
         page = self.uri_page()
         extension = self.uri_extension()
-        return f"{self.generator.parse(pattern)}{path}{page}{extension}"
+        base = self.generator.parse(pattern)
+        if path:
+            return f"{base}{path}/{page}{extension}"
+        return f"{base}{page}{extension}"
 
     @slugify
     def slug(self, value: Optional[str] = None) -> str:

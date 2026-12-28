@@ -618,10 +618,23 @@ class TestInternetProviderUri:
 
     def test_uri_deep(self, faker):
         uri = faker.uri(deep=1).replace("://", "")
-        assert uri.count("/") == 1
+        assert uri.count("/") == 2
 
         uri = faker.uri(deep=3).replace("://", "")
-        assert uri.count("/") == 3
+        assert uri.count("/") == 4
+
+    def test_uri_path_and_page_are_separate_segments(self, faker, num_samples):
+        provider = InternetProvider(faker)
+        for _ in range(num_samples):
+            uri = faker.uri(deep=2)
+            segments = uri.split("://", 1)[1].split("/")
+            # domain, two path components, then the page file
+            assert len(segments) == 4
+            assert segments[1] in provider.uri_paths
+            assert segments[2] in provider.uri_paths
+            page, _, extension = segments[3].rpartition(".")
+            assert page in provider.uri_pages
+            assert f".{extension}" in provider.uri_extensions
 
 
 class TestInternetProviderUrl:
