@@ -597,11 +597,15 @@ class TestRuRu:
 
     def test_correspondent_account(self, faker, num_samples):
         for _ in range(num_samples):
-            assert re.match(r"301\d{17}", faker.correspondent_account())
+            account = faker.correspondent_account()
+            assert re.match(r"301\d{17}", account)
+            assert account[5:8] != "643"
 
     def test_checking_account(self, faker, num_samples):
         for _ in range(num_samples):
-            assert re.match(r"\d{3}0\d{16}", faker.checking_account())
+            account = faker.checking_account()
+            assert re.match(r"\d{3}0\d{16}", account)
+            assert account[5:8] != "643"
 
     def test_bank(self, faker, num_samples):
         for _ in range(num_samples):
