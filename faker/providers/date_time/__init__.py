@@ -2051,20 +2051,27 @@ class Provider(BaseProvider):
         raise ParseError(f"Invalid format for timedelta {value!r}")
 
     @classmethod
-    def _parse_date_time(cls, value: DateParseType, tzinfo: Optional[TzInfo] = None) -> int:
+    def _resolve_date_time(cls, value: DateParseType, tzinfo: Optional[TzInfo] = None) -> Union[dtdate, datetime, int]:
         if isinstance(value, (datetime, dtdate)):
-            return datetime_to_timestamp(value)
+            return value
         now = datetime.now(tzinfo)
         if isinstance(value, timedelta):
-            return datetime_to_timestamp(now + value)
+            return now + value
         if isinstance(value, str):
             if value == "now":
-                return datetime_to_timestamp(datetime.now(tzinfo))
+                return datetime.now(tzinfo)
             time_params = cls._parse_date_string(value)
-            return datetime_to_timestamp(now + timedelta(**time_params))  # type: ignore
+            return now + timedelta(**time_params)  # type: ignore
         if isinstance(value, int):
             return value
         raise ParseError(f"Invalid format for date {value!r}")
+
+    @classmethod
+    def _parse_date_time(cls, value: DateParseType, tzinfo: Optional[TzInfo] = None) -> int:
+        resolved = cls._resolve_date_time(value, tzinfo)
+        if isinstance(resolved, (datetime, dtdate)):
+            return datetime_to_timestamp(resolved)
+        return resolved
 
     @classmethod
     def _parse_date(cls, value: DateParseType) -> dtdate:
@@ -2084,6 +2091,34 @@ class Provider(BaseProvider):
             return today + timedelta(value)
         raise ParseError(f"Invalid format for date {value!r}")
 
+    def _sample_date_time_microseconds(
+        self,
+        start: Optional[DateParseType],
+        end: Optional[DateParseType],
+        tzinfo: Optional[TzInfo],
+    ) -> Optional[datetime]:
+        bounds = []
+        for value in (start, end):
+            resolved = datetime.now(tzinfo) if value is None else self._resolve_date_time(value, tzinfo)
+            if isinstance(resolved, datetime):
+                if resolved.tzinfo is not None:
+                    resolved = resolved.astimezone(dttimezone.utc)
+                bounds.append(datetime_to_timestamp(resolved) * 1_000_000 + resolved.microsecond)
+            elif isinstance(resolved, dtdate):
+                bounds.append(datetime_to_timestamp(resolved) * 1_000_000)
+            else:
+                bounds.append(resolved * 1_000_000)
+
+        lower, upper = bounds
+        if lower > upper:
+            # Preserve the existing behavior for reversed ranges.
+            return None
+        selected = lower if lower == upper else self.generator.random.randint(lower, upper)
+        result = datetime(1970, 1, 1) + timedelta(microseconds=selected)
+        if tzinfo is None:
+            return result
+        return result.replace(tzinfo=dttimezone.utc).astimezone(tzinfo)
+
     def date_time_between(
         self,
         start_date: DateParseType = "-30y",
@@ -2100,6 +2135,10 @@ class Provider(BaseProvider):
 
         :sample:
         """
+        if any(isinstance(value, datetime) and value.microsecond for value in (start_date, end_date)):
+            fractional_result = self._sample_date_time_microseconds(start_date, end_date, tzinfo)
+            if fractional_result is not None:
+                return fractional_result
         start_date = self._parse_date_time(start_date, tzinfo=tzinfo)
         end_date = self._parse_date_time(end_date, tzinfo=tzinfo)
         if end_date == start_date:
@@ -2201,6 +2240,16 @@ class Provider(BaseProvider):
         :sample: datetime_start='now', datetime_end='+1y'
 
         """
+        if any(isinstance(value, datetime) and value.microsecond for value in (datetime_start, datetime_end)):
+            try:
+                fractional_result = self._sample_date_time_microseconds(datetime_start, datetime_end, tzinfo)
+            except OverflowError:
+                raise OverflowError(
+                    "You specified an end date with a timestamp bigger than the maximum allowed on this"
+                    " system. Please specify an earlier date.",
+                )
+            if fractional_result is not None:
+                return fractional_result
         datetime_start_ = (
             datetime_to_timestamp(datetime.now(tzinfo))
             if datetime_start is None
