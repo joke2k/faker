@@ -243,7 +243,6 @@ class Provider(BankProvider):
         "604",
         "608",
         "634",
-        "643",
         "646",
         "654",
         "678",
@@ -741,7 +740,12 @@ class Provider(BankProvider):
         See https://ru.wikipedia.org/wiki/Корреспондентский_счёт.
         """
         credit_organization_code = self.numerify(self.random_element(self.credit_organization_code_formats))
-        return "301" + self.numerify("#" * 14) + credit_organization_code
+        # Digits 6 to 8 hold the currency code. Russian account numbers
+        # use 810 for rubles, never the ISO code 643.
+        digits = self.numerify("#" * 14)
+        while digits[2:5] == "643":
+            digits = self.numerify("#" * 14)
+        return "301" + digits + credit_organization_code
 
     def checking_account(self) -> str:
         """Generate a checking account number.
