@@ -597,7 +597,7 @@ class Faker:
         """
         ...
 
-    def ean(self, length: int = ..., prefixes: Tuple[Union[int, str, Tuple[Union[int, str], ...]], ...] = ...) -> str:
+    def ean(self, length: int = ..., prefixes: Tuple[Union[str, Tuple[Union[int, str], ...]], ...] = ...) -> str:
         """
         Generate an EAN barcode of the specified ``length``.
 
@@ -615,9 +615,7 @@ class Faker:
         ...
 
     def ean13(
-        self,
-        prefixes: Tuple[Union[int, str, Tuple[Union[int, str], ...]], ...] = ...,
-        leading_zero: Optional[bool] = ...,
+        self, prefixes: Tuple[Union[str, Tuple[Union[int, str], ...]], ...] = ..., leading_zero: Optional[bool] = ...
     ) -> str:
         """
         Generate an EAN-13 barcode.
@@ -652,7 +650,7 @@ class Faker:
         """
         ...
 
-    def ean8(self, prefixes: Tuple[Union[int, str, Tuple[Union[int, str], ...]], ...] = ...) -> str:
+    def ean8(self, prefixes: Tuple[Union[str, Tuple[Union[int, str], ...]], ...] = ...) -> str:
         """
         Generate an EAN-8 barcode.
 

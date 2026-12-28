@@ -182,6 +182,12 @@ class TestBarcodeProvider:
             assert (sum(ean8_digits) + 2 * sum(ean8_digits[::2])) % 10 == 0
             assert (sum(ean13_digits) + 2 * sum(ean13_digits[1::2])) % 10 == 0
 
+    @pytest.mark.parametrize("prefix", ["046", (0, 4, 6), ("0", 4, "6")])
+    def test_ean_preserves_prefix(self, faker, prefix):
+        assert faker.ean(prefixes=(prefix,)).startswith("046")
+        assert faker.ean8(prefixes=(prefix,)).startswith("046")
+        assert faker.ean13(prefixes=(prefix,)).startswith("046")
+
     def test_ean_bad_length(self, faker):
         bad_lengths = [size for size in range(1, 15) if size not in (8, 13)]
         for length in bad_lengths:
