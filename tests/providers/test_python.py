@@ -574,6 +574,105 @@ class TestPyfloat(unittest.TestCase):
             self.assertGreaterEqual(result, -0.9)
             self.assertLessEqual(result, 0.1)
 
+    def test_pyfloat_right_digits_preserved_when_clamped_to_bounds(self):
+        for min_value, max_value in ((0.25, 0.75), (0.1, 0.3), (-0.75, -0.25), (-0.5, 0.5)):
+            with self.subTest(min_value=min_value, max_value=max_value):
+                self.fake.seed_instance(0)
+                for _ in range(100):
+                    result = self.fake.pyfloat(
+                        left_digits=2,
+                        right_digits=2,
+                        min_value=min_value,
+                        max_value=max_value,
+                    )
+                    self.assertGreaterEqual(result, min_value)
+                    self.assertLessEqual(result, max_value)
+                    self.assertEqual(result, round(result, 2))
+                    self.assertLessEqual(len(("%r" % result).split(".")[1]), 2)
+
+        for mocked_fraction in (10, 90):
+            with self.subTest(mocked_fraction=mocked_fraction):
+                with patch("faker.providers.BaseProvider.random_number", return_value=mocked_fraction):
+                    result = self.fake.pyfloat(
+                        left_digits=2,
+                        right_digits=2,
+                        min_value=0.25,
+                        max_value=0.75,
+                    )
+                    self.assertGreaterEqual(result, 0.25)
+                    self.assertLessEqual(result, 0.75)
+                    self.assertEqual(result, round(result, 2))
+
+    def test_pyfloat_right_digits_zero_preserved_when_clamped(self):
+        for kwargs in (
+            {"min_value": 1.5, "max_value": 5.5},
+            {"min_value": -5.5, "max_value": -1.5},
+            {"min_value": -0.5, "max_value": 0.5},
+        ):
+            with self.subTest(**kwargs):
+                self.fake.seed_instance(0)
+                for _ in range(50):
+                    result = self.fake.pyfloat(left_digits=2, right_digits=0, **kwargs)
+                    self.assertIsInstance(result, float)
+                    self.assertTrue(result.is_integer())
+                    self.assertGreaterEqual(result, kwargs["min_value"])
+                    self.assertLessEqual(result, kwargs["max_value"])
+
+        with patch("faker.providers.python.Provider._safe_random_int", return_value=6):
+            result = self.fake.pyfloat(left_digits=2, right_digits=0, max_value=5.9)
+            self.assertIsInstance(result, float)
+            self.assertTrue(result.is_integer())
+            self.assertLessEqual(result, 5.9)
+
+        with patch("faker.providers.python.Provider._safe_random_int", return_value=5):
+            result = self.fake.pyfloat(left_digits=2, right_digits=0, min_value=5.1)
+            self.assertIsInstance(result, float)
+            self.assertTrue(result.is_integer())
+            self.assertGreaterEqual(result, 5.1)
+
+    def test_pyfloat_right_digits_preserved_with_single_bound_and_positive(self):
+        with (
+            patch("faker.providers.python.Provider._safe_random_int", return_value=0),
+            patch("faker.providers.BaseProvider.random_number", return_value=2),
+        ):
+            result = self.fake.pyfloat(left_digits=2, right_digits=1, max_value=0.18)
+            self.assertLessEqual(result, 0.18)
+            self.assertEqual(result, round(result, 1))
+
+        with (
+            patch("faker.providers.python.Provider._safe_random_int", return_value=0),
+            patch("faker.providers.BaseProvider.random_number", return_value=1),
+        ):
+            result = self.fake.pyfloat(left_digits=2, right_digits=1, min_value=0.12)
+            self.assertGreaterEqual(result, 0.12)
+            self.assertEqual(result, round(result, 1))
+
+        self.fake.seed_instance(0)
+        for _ in range(100):
+            result = self.fake.pyfloat(left_digits=2, right_digits=2, positive=True, max_value=0.5)
+            self.assertGreater(result, 0)
+            self.assertLessEqual(result, 0.5)
+            self.assertEqual(result, round(result, 2))
+
+    def test_pyfloat_clamping_without_representable_grid_point(self):
+        for kwargs in (
+            {"left_digits": 1, "right_digits": 1, "min_value": 0.11, "max_value": 0.19},
+            {"left_digits": 1, "right_digits": 1, "min_value": 0.001, "max_value": 0.002},
+            {"left_digits": 1, "right_digits": 1, "positive": True, "max_value": 0.05},
+            {"left_digits": 1, "right_digits": 0, "positive": True, "max_value": 0.5},
+        ):
+            with self.subTest(**kwargs):
+                self.fake.seed_instance(0)
+                for _ in range(50):
+                    result = self.fake.pyfloat(**kwargs)
+                    self.assertIsInstance(result, float)
+                    if "min_value" in kwargs:
+                        self.assertGreaterEqual(result, kwargs["min_value"])
+                    if "max_value" in kwargs:
+                        self.assertLessEqual(result, kwargs["max_value"])
+                    if kwargs.get("positive"):
+                        self.assertGreater(result, 0)
+
 
 class TestPyint(unittest.TestCase):
     def setUp(self):
