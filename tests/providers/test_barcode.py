@@ -188,6 +188,26 @@ class TestBarcodeProvider:
             with pytest.raises(AssertionError):
                 faker.ean(length)
 
+    @pytest.mark.parametrize(
+        ("method", "args", "prefixes", "max_prefix_length"),
+        [
+            ("ean", (8,), ("12345678",), 7),
+            ("ean8", (), ("46", "12345678"), 7),
+            ("ean13", (), (tuple(range(10)) + (1, 2, 3),), 12),
+        ],
+    )
+    def test_ean_rejects_overlong_prefix(self, faker, method, args, prefixes, max_prefix_length):
+        faker.seed_instance(2)
+        with pytest.raises(ValueError, match=rf"at most {max_prefix_length} digits"):
+            getattr(faker, method)(*args, prefixes=prefixes)
+
+    @pytest.mark.parametrize(
+        ("method", "prefix", "barcode"),
+        [("ean8", "1234567", "12345670"), ("ean13", "123456789012", "1234567890128")],
+    )
+    def test_ean_accepts_prefix_up_to_check_digit(self, faker, method, prefix, barcode):
+        assert getattr(faker, method)(prefixes=(prefix,)) == barcode
+
     def test_ean8(self, faker, num_samples):
         for _ in range(num_samples):
             ean8 = faker.ean8()

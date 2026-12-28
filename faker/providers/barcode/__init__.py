@@ -21,6 +21,9 @@ class Provider(BaseProvider):
         if length not in (8, 13):
             raise AssertionError("length can only be 8 or 13")
 
+        if any(len(prefix) >= length for prefix in prefixes if not isinstance(prefix, int)):
+            raise ValueError(f"EAN-{length} prefixes must contain at most {length - 1} digits")
+
         code = [self.random_digit() for _ in range(length - 1)]
 
         if prefixes:
@@ -45,7 +48,9 @@ class Provider(BaseProvider):
         create an EAN-8 or an EAN-13 barcode respectively.
 
         If a value for ``prefixes`` is specified, the result will begin with one
-        of the sequences in ``prefixes``.
+        of the sequences in ``prefixes``. Each prefix must be shorter than
+        ``length`` to leave room for the check digit, or a :class:`ValueError`
+        is raised.
 
         :sample: length=13
         :sample: length=8
@@ -61,7 +66,8 @@ class Provider(BaseProvider):
         explicitly set to ``8``.
 
         If a value for ``prefixes`` is specified, the result will begin with one
-        of the sequences in ``prefixes``.
+        of the sequences in ``prefixes``. Each prefix can contain at most seven
+        digits.
 
         :sample:
         :sample: prefixes=('00',)
@@ -76,7 +82,8 @@ class Provider(BaseProvider):
         explicitly set to ``13``.
 
         If a value for ``prefixes`` is specified, the result will begin with one
-        of the sequences in ``prefixes``.
+        of the sequences in ``prefixes``. Each prefix can contain at most twelve
+        digits.
 
         .. note::
            Codes starting with a leading zero are treated specially in some
