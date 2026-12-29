@@ -6,11 +6,11 @@ import sys
 import time
 import unittest
 import zoneinfo
-from unittest import mock
 
 from datetime import date, datetime
 from datetime import time as datetime_time
 from datetime import timedelta, tzinfo
+from unittest import mock
 
 import freezegun
 import pytest
