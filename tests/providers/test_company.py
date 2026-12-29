@@ -544,6 +544,10 @@ class TestRoRo:
 class TestRuRu:
     """Test ru_RU company provider methods"""
 
+    def test_large_company_spacing(self):
+        for company in RuRuCompanyProvider.large_companies:
+            assert company == " ".join(company.split())
+
     def test_calculate_checksum_nine_digits(self):
         assert calculate_checksum("164027304") == "7"
         assert calculate_checksum("629082979") == "0"
