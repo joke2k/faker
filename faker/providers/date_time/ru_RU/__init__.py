@@ -284,7 +284,7 @@ class Provider(DateTimeProvider):
             alpha_2_code="CG",
             alpha_3_code="COG",
             continent="Африка",
-            name="Руспублика Конго",
+            name="Республика Конго",
             capital="Браззавиль",
         ),
         Country(
@@ -596,7 +596,7 @@ class Provider(DateTimeProvider):
             capital="Иерусалим",
         ),
         Country(
-            timezones=["Индия (UTC+05:30"],
+            timezones=["Индия (UTC+05:30)"],
             alpha_2_code="IN",
             alpha_3_code="IND",
             continent="Азия",
@@ -936,7 +936,7 @@ class Provider(DateTimeProvider):
             capital="Осло",
         ),
         Country(
-            timezones=["Непал (UTC+05:45"],
+            timezones=["Непал (UTC+05:45)"],
             alpha_2_code="NP",
             alpha_3_code="NPL",
             continent="Азия",
@@ -960,7 +960,7 @@ class Provider(DateTimeProvider):
             capital="Веллингтон",
         ),
         Country(
-            timezones=["Оман (UTC+04"],
+            timezones=["Оман (UTC+04)"],
             alpha_2_code="OM",
             alpha_3_code="OMN",
             continent="Азия",
@@ -1120,7 +1120,7 @@ class Provider(DateTimeProvider):
             alpha_2_code="SE",
             alpha_3_code="SWE",
             continent="Европа",
-            name="Швеци",
+            name="Швеция",
             capital="Стокгольм",
         ),
         Country(
@@ -1152,7 +1152,7 @@ class Provider(DateTimeProvider):
             alpha_2_code="SL",
             alpha_3_code="SLE",
             continent="Африка",
-            name="Сьерра Леоне",
+            name="Сьерра-Леоне",
             capital="Фритаун",
         ),
         Country(

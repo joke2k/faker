@@ -1211,6 +1211,17 @@ class TestRuRu(unittest.TestCase):
             assert isinstance(timezone, str)
             assert re.match(r"[А-Яа-я]", timezone)
 
+    def test_timezone_labels(self):
+        for country in RuProvider.countries:
+            for timezone in country.timezones:
+                assert re.fullmatch(r".+ \(UTC[^()]*\)", timezone)
+
+    def test_country_names(self):
+        names = {country.alpha_2_code: country.name for country in RuProvider.countries}
+        assert names["CG"] == "Республика Конго"
+        assert names["SE"] == "Швеция"
+        assert names["SL"] == "Сьерра-Леоне"
+
 
 class TestSkSk(unittest.TestCase):
     def setUp(self):
