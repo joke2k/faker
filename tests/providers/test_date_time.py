@@ -10,6 +10,7 @@ import zoneinfo
 from datetime import date, datetime
 from datetime import time as datetime_time
 from datetime import timedelta, tzinfo
+from unittest import mock
 
 import freezegun
 import pytest
@@ -1471,6 +1472,20 @@ class TestUzUz(unittest.TestCase):
         day = self.fake.day_of_week()
         assert isinstance(day, str)
         assert day in UzUzProvider.DAY_NAMES.values()
+
+    def test_day_of_week_matches_strftime_weekday(self):
+        expected = {
+            "0": "Yakshanba",  # Sunday
+            "1": "Dushanba",  # Monday
+            "2": "Seshanba",  # Tuesday
+            "3": "Chorshanba",  # Wednesday
+            "4": "Payshanba",  # Thursday
+            "5": "Juma",  # Friday
+            "6": "Shanba",  # Saturday
+        }
+        for weekday, name in expected.items():
+            with mock.patch.object(UzUzProvider, "date", return_value=weekday):
+                assert self.fake.day_of_week() == name
 
     def test_month(self):
         month = self.fake.month_name()
