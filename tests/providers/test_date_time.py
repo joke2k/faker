@@ -391,6 +391,14 @@ class TestDateTime(unittest.TestCase):
         assert self.fake.iso8601(tzinfo=utc, sep=" ")[10] == " "
         assert self.fake.iso8601(tzinfo=utc, sep="_")[10] == "_"
 
+    def test_datetimes_with_timezone_aware_bounds(self):
+        tz = zoneinfo.ZoneInfo("America/New_York")
+        bound = datetime(2024, 7, 1, 12, tzinfo=tz)
+        epoch = datetime(1970, 1, 1, tzinfo=utc)
+
+        assert self.fake.date_time_ad(tzinfo=tz, start_datetime=bound, end_datetime=bound) == bound
+        assert self.fake.date_time(tzinfo=tz, end_datetime=epoch).isoformat() == "1969-12-31T19:00:00-05:00"
+
     @pytest.mark.skipif(
         not sys.platform.startswith("win"),
         reason="windows does not support sub second precision",

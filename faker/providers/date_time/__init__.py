@@ -35,6 +35,14 @@ def datetime_to_timestamp(dt: Union[dtdate, datetime]) -> int:
     return timegm(dt.timetuple())
 
 
+def _is_instant(value: Optional[DateParseType]) -> bool:
+    return isinstance(value, int) or (isinstance(value, datetime) and value.tzinfo is not None)
+
+
+def _from_utc_seconds(seconds: float, tzinfo: TzInfo) -> datetime:
+    return (datetime(1970, 1, 1, tzinfo=dttimezone.utc) + timedelta(seconds=seconds)).astimezone(tzinfo)
+
+
 def timestamp_to_datetime(timestamp: Union[int, float], tzinfo: Optional[TzInfo]) -> datetime:
     if tzinfo is None:
         pick = convert_timestamp_to_datetime(timestamp, _get_local_timezone())
@@ -1897,7 +1905,10 @@ class Provider(BaseProvider):
         # NOTE: On windows, the lowest value you can get from windows is 86400
         #       on the first day. Known python issue:
         #       https://bugs.python.org/issue30684
-        return datetime(1970, 1, 1, tzinfo=tzinfo) + timedelta(seconds=self.unix_time(end_datetime=end_datetime))
+        ts = self.unix_time(end_datetime=end_datetime)
+        if tzinfo is not None and _is_instant(end_datetime):
+            return _from_utc_seconds(ts, tzinfo)
+        return datetime(1970, 1, 1, tzinfo=tzinfo) + timedelta(seconds=ts)
 
     def date_time_ad(
         self,
@@ -1915,6 +1926,14 @@ class Provider(BaseProvider):
 
         :sample:
         """
+
+        if tzinfo is not None and (_is_instant(start_datetime) or _is_instant(end_datetime)):
+            if start_datetime is None:
+                # Midnight UTC on January 1, year 1 is outside the local calendar west of UTC.
+                start_datetime = max(datetime.min.replace(tzinfo=dttimezone.utc), datetime.min.replace(tzinfo=tzinfo))
+            start_time = self._parse_date_time(start_datetime, tzinfo)
+            end_time = self._parse_date_time("now" if end_datetime is None else end_datetime, tzinfo)
+            return _from_utc_seconds(self._rand_seconds(start_time, end_time), tzinfo)
 
         # 1970-01-01 00:00:00 UTC minus 62135596800 seconds is
         # 0001-01-01 00:00:00 UTC.  Since _parse_end_datetime() is used
@@ -2111,7 +2130,7 @@ class Provider(BaseProvider):
         if tzinfo is None:
             return datetime(1970, 1, 1, tzinfo=tzinfo) + timedelta(seconds=ts)
         else:
-            return (datetime(1970, 1, 1, tzinfo=dttimezone.utc) + timedelta(seconds=ts)).astimezone(tzinfo)
+            return _from_utc_seconds(ts, tzinfo)
 
     def date_between(self, start_date: DateParseType = "-30y", end_date: DateParseType = "today") -> dtdate:
         """
