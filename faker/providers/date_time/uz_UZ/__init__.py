@@ -3,13 +3,13 @@ from .. import Provider as DateTimeProvider
 
 class Provider(DateTimeProvider):
     DAY_NAMES = {
-        "0": "Dushanba",
-        "1": "Seshanba",
-        "2": "Chorshanba",
-        "3": "Payshanba",
-        "4": "Juma",
-        "5": "Shanba",
-        "6": "Yakshanba",
+        "0": "Yakshanba",
+        "1": "Dushanba",
+        "2": "Seshanba",
+        "3": "Chorshanba",
+        "4": "Payshanba",
+        "5": "Juma",
+        "6": "Shanba",
     }
 
     MONTH_NAMES = {
