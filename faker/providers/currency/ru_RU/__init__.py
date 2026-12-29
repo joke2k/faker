@@ -4,6 +4,7 @@ from .. import Provider as CurrencyProvider
 class Provider(CurrencyProvider):
     # Format: (code, name)
     # See currency names in Russian: https://ru.wikipedia.org/wiki/Список_существующих_валют#Валюты
+    # CUC, CUP, LBP, MVR: https://www.unicode.org/cldr/cldr-aux/charts/32/delta/ru.html
     currencies = (
         ("AED", "Дирхам ОАЭ"),
         ("AFN", "Афгани"),
@@ -37,8 +38,8 @@ class Provider(CurrencyProvider):
         ("CNY", "Юань"),
         ("COP", "Колумбийское песо"),
         ("CRC", "Коста-риканский колон"),
-        ("CUC", "Кубанское конвертируемое песо"),
-        ("CUP", "Кубанское песо"),
+        ("CUC", "Кубинское конвертируемое песо"),
+        ("CUP", "Кубинское песо"),
         ("CVE", "Эскудо Кабо-Верде"),
         ("CZK", "Чешская крона"),
         ("DJF", "Франк Джибути"),
@@ -87,7 +88,7 @@ class Provider(CurrencyProvider):
         ("KYD", "Доллар Островов Кайман"),
         ("KZT", "Тенге"),
         ("LAK", "Кип"),
-        ("LBP", "Ливийский фунт"),
+        ("LBP", "Ливанский фунт"),
         ("LKR", "Шри-ланкийская рупия"),
         ("LRD", "Либерийский доллар"),
         ("LSL", "Лоти"),
@@ -102,7 +103,7 @@ class Provider(CurrencyProvider):
         ("MOP", "Патака"),
         ("MRO", "Угия"),
         ("MUR", "Маврикийская рупия"),
-        ("MVR", "Рувия"),
+        ("MVR", "Мальдивская руфия"),
         ("MWK", "Квача"),
         ("MXN", "Мексиканское песо"),
         ("MYR", "Малайзийский ринггит"),
