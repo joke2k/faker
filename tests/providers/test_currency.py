@@ -585,6 +585,18 @@ class TestRuRu:
 
         cls.pricetag_pattern = re.compile(r"\d{1,3}(?:\s\d{3})*,\d{2}\sр\.")
 
+    @pytest.mark.parametrize(
+        "code, name",
+        [
+            ("CUC", "Кубинское конвертируемое песо"),
+            ("CUP", "Кубинское песо"),
+            ("LBP", "Ливанский фунт"),
+            ("MVR", "Мальдивская руфия"),
+        ],
+    )
+    def test_currency_names_by_code(self, code, name):
+        assert dict(self.currencies)[code] == name
+
     def test_currency(self, faker, num_samples):
         for _ in range(num_samples):
             cur = faker.currency()
