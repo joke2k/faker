@@ -5,6 +5,7 @@ from typing import Pattern
 from faker.providers.phone_number import Provider as PhoneNumberProvider
 from faker.providers.phone_number.de_AT import Provider as DeAtPhoneNumberProvider
 from faker.providers.phone_number.de_CH import Provider as DeChPhoneNumberProvider
+from faker.providers.phone_number.el_GR import Provider as ElGrPhoneNumberProvider
 from faker.providers.phone_number.en_PH import Provider as EnPhPhoneNumberProvider
 from faker.providers.phone_number.zh_CN import Provider as ZhCnPhoneNumberProvider
 
@@ -171,6 +172,17 @@ class TestDeCh:
             cellphone_number = faker.cellphone_number()
             assert self.pattern.fullmatch(cellphone_number)
             assert self.pattern.match(cellphone_number).group("dialing_code") in DeChPhoneNumberProvider.dialing_codes
+
+
+class TestElGr:
+    """Test el_GR phone number provider methods"""
+
+    def test_phone_number(self, faker, num_samples):
+        valid_codes = ("210", *ElGrPhoneNumberProvider.mobile_codes, *ElGrPhoneNumberProvider.area_codes)
+        for _ in range(num_samples):
+            number = re.sub(r"^\(?\+30\)?|\s", "", faker.phone_number())
+            assert re.fullmatch(r"\d{10}", number)
+            assert number.startswith(valid_codes)
 
 
 class TestEnIn:
