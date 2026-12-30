@@ -2,7 +2,7 @@ import random
 import re
 import unittest
 
-from datetime import datetime
+from datetime import date, datetime
 from itertools import cycle
 from typing import Pattern, Tuple
 from unittest import mock
@@ -77,6 +77,67 @@ class TestArDz(unittest.TestCase):
                 alternate = not alternate
             remainder = total % 10
             assert f"{(0 if remainder == 0 else 10 - remainder):02d}" == ssn[16:]
+
+
+class TestArEg(unittest.TestCase):
+    def setUp(self):
+        self.fake = Faker("ar_EG")
+        Faker.seed(0)
+
+    def test_ssn(self):
+        governorate_codes = {
+            "01",
+            "02",
+            "03",
+            "04",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16",
+            "17",
+            "18",
+            "19",
+            "21",
+            "22",
+            "23",
+            "24",
+            "25",
+            "26",
+            "27",
+            "28",
+            "29",
+            "31",
+            "32",
+            "33",
+            "34",
+            "35",
+            "88",
+        }
+        for _ in range(100):
+            ssn = self.fake.ssn()
+            assert len(ssn) == 14
+            assert ssn.isdigit()
+            assert ssn[0] in "23"
+            assert ssn[7:9] in governorate_codes
+            assert ssn[9:13] != "0000"
+            # Digits 2-7 must form a real, non-future birth date.
+            year = (int(ssn[0]) + 17) * 100 + int(ssn[1:3])
+            birthday = date(year, int(ssn[3:5]), int(ssn[5:7]))
+            assert birthday <= date.today()
+
+    def test_ssn_gender_digit(self):
+        for _ in range(100):
+            # Digit 13 is odd for males and even for females.
+            assert int(self.fake.ssn(gender="M")[12]) % 2 == 1
+            female_ssn = self.fake.ssn(gender="F")
+            assert int(female_ssn[12]) % 2 == 0
+            assert female_ssn[9:13] != "0000"
+
+    def test_ssn_invalid_gender(self):
+        with pytest.raises(ValueError, match='Gender must be "M", "F" or None'):
+            self.fake.ssn(gender="X")  # type: ignore[arg-type]
 
 
 class TestAzAz(unittest.TestCase):
