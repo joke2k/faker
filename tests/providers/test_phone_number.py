@@ -451,7 +451,7 @@ class TestJaJp:
 
     def test_phone_number(self, faker, num_samples):
         for _ in range(num_samples):
-            pattern: Pattern = re.compile(r"(?:0[789]0|\d{2})-\d{4}-\d{4}")
+            pattern: Pattern = re.compile(r"(?:0[789]0-[1-9]\d{3}|03-3\d{3}|06-6\d{3})-\d{4}")
             phone_number = faker.phone_number()
             assert pattern.fullmatch(phone_number)
 
