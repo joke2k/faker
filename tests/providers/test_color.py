@@ -21,6 +21,7 @@ from faker.providers.color.hy_AM import Provider as HyAmColorProvider
 from faker.providers.color.id_ID import Provider as IdIdColorProvider
 from faker.providers.color.ka_GE import Provider as KaGEColorProvider
 from faker.providers.color.mk_MK import Provider as MkMKColorProvider
+from faker.providers.color.ru_RU import Provider as RuRuColorProvider
 from faker.providers.color.sk_SK import Provider as SkSkColorProvider
 from faker.providers.color.uz_UZ import Provider as UzUzColorProvider
 from faker.providers.color.vi_VN import Provider as ViVNColorProvider
@@ -503,6 +504,16 @@ class TestRandomColor:
         self.random_color.colormap = colormap
         with pytest.raises(ValueError):
             self.random_color.generate(hue=62)
+
+
+class TestRuRu:
+    def test_color_names(self):
+        assert RuRuColorProvider.all_colors["Античный белый"] == "#FAEBD7"
+        assert RuRuColorProvider.all_colors["Бледно-бирюзовый"] == "#AFEEEE"
+
+    def test_safe_color_names(self):
+        assert {"сине-зеленый", "лаймовый"} <= set(RuRuColorProvider.safe_colors)
+        assert all(name.islower() and not name.isascii() for name in RuRuColorProvider.safe_colors)
 
 
 class TestSkSk:

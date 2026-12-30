@@ -1850,6 +1850,17 @@ class TestRuRU(unittest.TestCase):
         self.fake = Faker("ru_RU")
         Faker.seed(0)
 
+    def test_language_names(self):
+        assert {"Галисийский", "Латышский", "Венгерский", "Болгарский"} <= set(RuProvider.language_names)
+        assert len(RuProvider.language_names) == len(set(RuProvider.language_names))
+
+    def test_first_name_spelling(self):
+        assert "Митрофан" in RuProvider.first_names_male
+
+    def test_unique_patronymics(self):
+        for names in (RuProvider.middle_names_male, RuProvider.middle_names_female):
+            assert len(names) == len(set(names))
+
     def test_translit(self):
         assert translit("Александр Сергеевич Пушкин") == "Aleksandr Sergeevich Pushkin"
         assert translit("Анна Андреевна Ахматова") == "Anna Andreevna Akhmatova"

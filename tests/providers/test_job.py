@@ -17,6 +17,7 @@ from faker.providers.job.mk_MK import Provider as MkMKJobProvider
 from faker.providers.job.pt_BR import Provider as PtBrJobProvider
 from faker.providers.job.pt_PT import Provider as PtPtJobProvider
 from faker.providers.job.ro_RO import Provider as RoRoJobProvider
+from faker.providers.job.ru_RU import Provider as RuRuJobProvider
 from faker.providers.job.sk_SK import Provider as SkSkJobProvider
 from faker.providers.job.th_TH import Provider as ThThJobProvider
 from faker.providers.job.tr_TR import Provider as TrTrJobProvider
@@ -196,6 +197,20 @@ class TestRoRo:
 
     def test_job(self, faker, num_samples):
         assert faker.job() in RoRoJobProvider.jobs
+
+
+class TestRuRu:
+    def test_job_titles(self):
+        assert {
+            "Изобретатель",
+            "Хлопкороб",
+            "Оператор кол-центра",
+            "Бортинженер",
+            "Бортмеханик",
+            "Бортрадист",
+            "Инженер по технике безопасности",
+            "Механик-водитель",
+        } <= set(RuRuJobProvider.jobs)
 
 
 class TestSkSk:

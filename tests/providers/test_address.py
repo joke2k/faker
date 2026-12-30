@@ -2390,6 +2390,11 @@ class TestRoRo:
 class TestRuRu:
     """Test ru_RU address provider methods"""
 
+    def test_place_names(self):
+        assert "Марий Эл" in RuRuAddressProvider.region_republics
+        assert "Папуа — Новая Гвинея" in RuRuAddressProvider.countries
+        assert "Железногорск (Курск.)" in RuRuAddressProvider.city_names
+
     def test_city_name(self, faker, num_samples):
         for _ in range(num_samples):
             city = faker.city_name()
