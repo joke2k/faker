@@ -113,6 +113,12 @@ class TestElGr:
             assert isinstance(suffix, str)
             assert suffix in ElGrCompanyProvider.company_suffixes
 
+    def test_company(self, faker, num_samples):
+        for _ in range(num_samples):
+            company = faker.company()
+            assert isinstance(company, str)
+            assert "{{" not in company
+
 
 class TestEnIn:
     """Test en_IN company provider methods"""
