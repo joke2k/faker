@@ -2499,11 +2499,14 @@ class Provider(BaseProvider):
         if not callable(distrib):
             raise ValueError(f"`distrib` must be a callable. Got {distrib} instead.")
 
+        step = 0
         datapoint: Union[float, int] = start_date_
         while datapoint < end_date_:
             dt = timestamp_to_datetime(datapoint, tzinfo)
-            datapoint += precision_
             yield (dt, distrib(dt))
+            # Repeatedly adding fractional seconds to a timestamp accumulates rounding errors.
+            step += 1
+            datapoint = start_date_ + step * precision_
 
     def am_pm(self) -> str:
         """

@@ -755,6 +755,12 @@ class TestDateTime(unittest.TestCase):
             datetime(1970, 1, 1, tzinfo=utc) + timedelta(seconds=step / 4) for step in range(4)
         ]
 
+    def test_time_series_does_not_accumulate_rounding_errors(self):
+        start = datetime(2025, 1, 1, tzinfo=utc)
+        end = start + timedelta(minutes=1)
+        series = self.fake.time_series(start, end, precision=0.1, tzinfo=utc)
+        assert [dt for dt, _ in series] == [start + timedelta(milliseconds=100 * i) for i in range(600)]
+
     def test_time_series_equal_bounds(self):
         assert list(self.fake.time_series(0, 0, tzinfo=utc)) == []
 
