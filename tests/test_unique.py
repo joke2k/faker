@@ -116,3 +116,13 @@ class TestUniquenessClass:
 
         with pytest.raises(UniquenessException, match=r"Got duplicated values after [\d,]+ iterations."):
             fake.unique["ja_JP"].random_int(min=1, max=10)
+
+    def test_dict_with_uncomparable_keys(self):
+        """UniqueProxy handles dicts whose keys cannot be compared with <."""
+
+        fake = Faker()
+        items = [{1: "a", "b": 2}, {None: "c", "d": 4}]
+        results = [fake.unique.random_element(items) for _ in range(2)]
+        assert len(results) == 2
+        with pytest.raises(UniquenessException):
+            fake.unique.random_element(items)
