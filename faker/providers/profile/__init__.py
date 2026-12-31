@@ -23,6 +23,10 @@ class Provider(BaseProvider):
             name = self.generator.name_female()
         elif sex_ == "M":
             name = self.generator.name_male()
+        elif sex_ == "X":
+            name = self.generator.name_nonbinary()
+        else:
+            raise ValueError(f"Unsupported sex value: {sex_!r}. Expected 'M', 'F', or 'X'.")
         return {
             "username": self.generator.user_name(),
             "name": name,
