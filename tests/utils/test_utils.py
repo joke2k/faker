@@ -160,3 +160,13 @@ class UtilsTestCase(unittest.TestCase):
         d2 = OrderedDictType([("c", 3), ("d", 4)])
         result = add_ordereddicts(d1, d2)
         assert result == OrderedDictType([("a", 1), ("b", 2), ("c", 3), ("d", 4)])
+
+    def test_choices_distribution_upper_bound_sample(self):
+        class _UpperBoundRandom:
+            def uniform(self, a, b):
+                return b
+
+        rng = _UpperBoundRandom()
+        assert choices_distribution_unique(["a", "b", "c"], [0.4, 0.6, 0.0], random=rng, length=2) == ["b", "a"]
+        assert choices_distribution(["a", "b", "c"], [0.4, 0.6, 0.0], random=rng, length=2) == ["b", "b"]
+        assert choices_distribution(["a", "b", "c"], None, random=rng, length=1, cum_weights=[1, 2, 2]) == ["b"]
