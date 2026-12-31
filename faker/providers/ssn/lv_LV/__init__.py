@@ -51,12 +51,21 @@ class Provider(SsnProvider):
     A Faker provider for the Latvian VAT IDs
     """
 
-    vat_id_formats = ("LV###########",)
+    # The first digit of a legal entity's number is greater than 3.
+    # Lower ones are the personal codes of natural persons.
+    vat_id_formats = tuple(f"LV{first_digit}#########" for first_digit in range(4, 10))
 
     def vat_id(self) -> str:
         """
         http://ec.europa.eu/taxation_customs/vies/faq.html#item_11
-        :return: a random Latvian VAT ID
+        :return: a random Latvian VAT ID of a legal entity, with a valid check digit
         """
 
-        return self.bothify(self.random_element(self.vat_id_formats))
+        weights = (9, 1, 4, 8, 3, 10, 2, 5, 7, 6)
+        while True:
+            vat_id = self.bothify(self.random_element(self.vat_id_formats))
+            total = sum(int(digit) * weight for digit, weight in zip(vat_id[2:], weights))
+            check_digit = (3 - total) % 11
+            # Numbers that would need a check digit of 10 are not used.
+            if check_digit != 10:
+                return f"{vat_id}{check_digit}"

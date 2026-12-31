@@ -6,15 +6,21 @@ class Provider(BaseProvider):
     A Faker provider for the Slovakian VAT IDs
     """
 
-    vat_id_formats = ("SK##########",)
+    # The first digit is not 0 and the third one is 2, 3, 4, 7, 8 or 9.
+    vat_id_formats = tuple(f"SK%#{third_digit}######" for third_digit in (2, 3, 4, 7, 8, 9))
 
     def vat_id(self) -> str:
         """
         http://ec.europa.eu/taxation_customs/vies/faq.html#item_11
-        :return: a random Slovakian VAT ID
+        :return: a random Slovakian VAT ID, whose digits are divisible by 11
         """
 
-        return self.bothify(self.random_element(self.vat_id_formats))
+        while True:
+            vat_id = self.bothify(self.random_element(self.vat_id_formats))
+            check_digit = -int(vat_id[2:]) * 10 % 11
+            # No last digit makes these numbers divisible by 11.
+            if check_digit != 10:
+                return f"{vat_id}{check_digit}"
 
     def birth_number(self) -> str:
         """

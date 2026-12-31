@@ -14,6 +14,9 @@ from stdnum.ar import cuit as ar_cuit
 from stdnum.bg import vat as bg_vat
 from stdnum.gb import vat as gb_vat
 from stdnum.kr import rrn as kr_rrn
+from stdnum.lt import pvm as lt_pvm
+from stdnum.lv import pvn as lv_pvn
+from stdnum.sk import dph as sk_dph
 from stdnum.ve.rif import calc_check_digit as ve_rif_stdnum_check_digit
 from stdnum.ve.rif import is_valid as ve_rif_is_valid
 from validators.i18n.es import es_cif as is_cif
@@ -1327,6 +1330,18 @@ class TestKoKR(unittest.TestCase):
             assert this_year - 116 <= kr_rrn.get_birth_date(sample).year <= this_year
 
 
+class TestLtLT(unittest.TestCase):
+    def setUp(self):
+        self.fake = Faker("lt_LT")
+        Faker.seed(0)
+
+    def test_vat_id(self):
+        for _ in range(200):
+            vat_id = self.fake.vat_id()
+            assert re.search(r"^LT(\d{9}|\d{12})$", vat_id)
+            assert lt_pvm.validate(vat_id) == vat_id[2:]
+
+
 class TestLvLV(unittest.TestCase):
     num_sample_runs = 10
 
@@ -1358,7 +1373,9 @@ class TestLvLV(unittest.TestCase):
 
     def test_vat_id(self):
         for _ in range(100):
-            assert re.search(r"^LV\d{11}$", self.fake.vat_id())
+            vat_id = self.fake.vat_id()
+            assert re.search(r"^LV\d{11}$", vat_id)
+            assert lv_pvn.validate(vat_id) == vat_id[2:]
 
 
 class TestNlBE(unittest.TestCase):
@@ -1594,7 +1611,9 @@ class TestSkSK(unittest.TestCase):
 
     def test_vat_id(self):
         for _ in range(100):
-            assert re.search(r"^SK\d{10}$", self.fake.vat_id())
+            vat_id = self.fake.vat_id()
+            assert re.search(r"^SK\d{10}$", vat_id)
+            assert sk_dph.validate(vat_id) == vat_id[2:]
 
     def test_birth_number(self):
         for _ in range(2000):
