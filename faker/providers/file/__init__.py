@@ -361,5 +361,5 @@ class Provider(BaseProvider):
         :sample: prefix='mmcblk'
         """
         path: str = self.unix_device(prefix=prefix)
-        path += str(self.random_digit())
+        path += str(self.random_digit_not_null())
         return path

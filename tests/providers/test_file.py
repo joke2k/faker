@@ -77,7 +77,7 @@ class TestFile(unittest.TestCase):
             assert path.startswith("/dev/sd")
 
     def test_unix_partition(self):
-        reg_part = re.compile(r"^/dev/(vd|sd|xvd)[a-z]\d$")
+        reg_part = re.compile(r"^/dev/(vd|sd|xvd)[a-z][1-9]$")
         # Test default
         for _ in range(100):
             path = self.fake.unix_partition()
