@@ -361,7 +361,7 @@ class UniqueProxy:
     def _make_hashable(self, value: Any) -> Any:
         """Convert unhashable types (e.g., dict) to a hashable representation."""
         if isinstance(value, dict):
-            return tuple(sorted((k, self._make_hashable(v)) for k, v in value.items()))
+            return frozenset((k, self._make_hashable(v)) for k, v in value.items())
         elif isinstance(value, (list, tuple)):
             return tuple(self._make_hashable(v) for v in value)
         elif isinstance(value, set):
