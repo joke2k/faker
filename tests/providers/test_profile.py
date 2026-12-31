@@ -48,3 +48,21 @@ class TestProfileProvider(unittest.TestCase):
 
         profile = self.fake.profile(fields=["secret_org"])
         assert len(profile) == 0
+
+    def test_simple_profile_sex_x(self):
+        profile = self.fake.simple_profile(sex="X")
+        assert isinstance(profile, dict)
+        assert profile["sex"] == "X"
+        assert isinstance(profile["name"], str)
+        assert len(profile["name"]) >= 1
+
+    def test_profile_sex_x(self):
+        profile = self.fake.profile(sex="X")
+        assert isinstance(profile, dict)
+        assert profile["sex"] == "X"
+        assert isinstance(profile["name"], str)
+        assert len(profile["name"]) >= 1
+
+    def test_simple_profile_invalid_sex(self):
+        with self.assertRaises(ValueError):
+            self.fake.simple_profile(sex="Z")  # type: ignore[arg-type]
