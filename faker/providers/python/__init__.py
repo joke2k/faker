@@ -5,6 +5,7 @@ import warnings
 
 from decimal import Decimal
 from enum import Enum
+from fractions import Fraction
 from typing import Any, Dict, Iterable, Iterator, List, Optional, Set, Tuple, Type, TypeVar, Union, cast, no_type_check
 
 from faker.typing import BasicNumber
@@ -168,6 +169,8 @@ class Provider(BaseProvider):
         if left_digits is not None and min_value and math.ceil(math.log10(abs(min_value))) > left_digits:
             raise ValueError("Min value must fit within left digits")
 
+        has_left_limit = left_digits is not None
+
         # Make sure at least either left or right is set
         if left_digits is None and right_digits is None:
             needed_left_digits = max(1, math.ceil(math.log10(max(abs(max_value or 1), abs(min_value or 1)))))
@@ -188,7 +191,23 @@ class Provider(BaseProvider):
             )
 
         sign = ""
-        if (min_value is not None) or (max_value is not None):
+        if min_value is not None or max_value is not None:
+            # If one bound is missing, use the digit limit for that end of the range.
+            # positive=True already supplies a lower bound of zero.
+            if has_left_limit and (max_value is None or (min_value is None and not positive)):
+                # Sample whole units of the requested precision. Convert through str
+                # so that e.g. 0.29 * 100 does not round down to 28.
+                scale = 10**right_digits
+                limit = 10 ** (left_digits + right_digits) - 1
+                low, high = -limit, limit
+                if min_value is not None:
+                    low = max(low, math.ceil(Fraction(str(min_value)) * scale))
+                if max_value is not None:
+                    high = min(high, math.floor(Fraction(str(max_value)) * scale))
+                if low > high:
+                    raise ValueError("No float fits the requested digits and bounds")
+                return self.random_int(low, high) / scale
+
             # Copy values to ensure we're not modifying the original values and thus going out of bounds
             left_min_value = min_value
             left_max_value = max_value
