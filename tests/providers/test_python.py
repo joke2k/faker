@@ -76,6 +76,45 @@ def test_positive_pyfloat_without_fractional_digits(left_digits, max_value):
     assert result == 1.0
 
 
+@pytest.mark.parametrize(
+    "left_digits, right_digits, bounds, low, high",
+    [
+        (2, None, {"max_value": 0}, -99.9999999999999, 0),
+        (1, 2, {"max_value": 0}, -9.99, 0),
+        (1, 0, {"max_value": 0}, -9, 0),
+        (0, 2, {"max_value": 0}, -0.99, 0),
+        (1, 2, {"max_value": -9.9}, -9.99, -9.9),
+        (1, 2, {"min_value": 9.9}, 9.9, 9.99),
+        (1, 2, {"max_value": -9.989}, -9.99, -9.99),
+        (1, 2, {"min_value": 9.989}, 9.99, 9.99),
+        (0, 2, {"max_value": 0.29}, -0.99, 0.29),
+        (0, 2, {"min_value": -0.29}, -0.29, 0.99),
+        (1, 2, {"max_value": 10}, -9.99, 9.99),
+        (1, 2, {"min_value": -10}, -9.99, 9.99),
+    ],
+)
+def test_pyfloat_left_digits_with_one_bound(faker, left_digits, right_digits, bounds, low, high):
+    # Exercise both ends of the interval without relying on a particular seed.
+    for index, expected in ((0, low), (1, high)):
+        with patch("faker.providers.BaseProvider.random_int", side_effect=lambda *args: args[index]):
+            result = faker.pyfloat(left_digits=left_digits, right_digits=right_digits, **bounds)
+        assert isinstance(result, float)
+        assert result == expected
+
+
+@pytest.mark.parametrize("bounds", [{"max_value": -10}, {"min_value": 10}, {"max_value": -9.999}, {"min_value": 9.999}])
+def test_pyfloat_one_bound_outside_left_digits(faker, bounds):
+    with pytest.raises(ValueError, match="No float"):
+        faker.pyfloat(left_digits=1, right_digits=2, **bounds)
+
+
+def test_pyfloat_zero_left_digits_with_zero_maximum(faker):
+    faker.seed_instance(0)
+    values = {faker.pyfloat(left_digits=0, right_digits=2, max_value=0) for _ in range(20)}
+    assert len(values) > 1
+    assert all(-1 < value <= 0 and round(value, 2) == value for value in values)
+
+
 def test_pyfloat_right_or_left_digit_overflow():
     max_float_digits = sys.float_info.dig
     faker = Faker()
