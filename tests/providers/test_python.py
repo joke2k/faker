@@ -168,6 +168,37 @@ class TestPyDict(unittest.TestCase):
             self.assertEqual(len(result), words_list_count)
 
 
+@pytest.mark.parametrize(
+    "left_digits, right_digits, bounds, expected",
+    [
+        (2, 1, {"min_value": 1.0, "max_value": 100.0, "positive": True}, "99.9"),
+        (2, 1, {"min_value": -100, "max_value": -1}, "-99.9"),
+        (0, 2, {"min_value": 0, "max_value": 1}, "0.99"),
+        (0, 2, {"min_value": -1, "max_value": 0}, "-0.99"),
+        (1, 0, {"max_value": 10, "positive": True}, "9"),
+        (1, 0, {"min_value": -10, "positive": False}, "-9"),
+        (1, 2, {"min_value": -10, "max_value": 10, "positive": False}, "-9.99"),
+        (2, 2, {"min_value": decimal.Decimal("99.98"), "max_value": decimal.Decimal("100")}, "99.99"),
+        (30, 2, {"min_value": 0, "max_value": 10**30}, "9" * 30 + ".99"),
+    ],
+)
+def test_pydecimal_power_of_ten_bound(faker, left_digits, right_digits, bounds, expected):
+    # Force the largest integer part and fractional digits for either sign.
+    with (
+        patch("faker.providers.BaseProvider.random_int", side_effect=lambda low, high: high),
+        patch("faker.providers.BaseProvider.random_digit", return_value=9),
+    ):
+        result = faker.pydecimal(left_digits=left_digits, right_digits=right_digits, **bounds)
+    assert isinstance(result, decimal.Decimal)
+    assert result == decimal.Decimal(expected)
+
+
+@pytest.mark.parametrize("bounds", [{"min_value": 100}, {"max_value": -100}])
+def test_pydecimal_no_value_fits_left_digits(faker, bounds):
+    with pytest.raises(ValueError, match="must fit within left digits"):
+        faker.pydecimal(left_digits=2, right_digits=1, **bounds)
+
+
 class TestPydecimal(unittest.TestCase):
     def setUp(self):
         self.fake = Faker()
