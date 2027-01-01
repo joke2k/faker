@@ -320,18 +320,13 @@ class Provider(BaseProvider):
             raise ValueError("Cannot combine positive=True with negative or zero min_value")
         if positive and max_value is not None and max_value <= 0:
             raise ValueError("Cannot combine positive=True with negative or zero max_value")
-        if (
-            left_digits is not None
-            and max_value
-            and math.ceil(math.log10(abs(max_value))) > left_digits  # type: ignore[arg-type]
-        ):
-            raise ValueError("Max value must fit within left digits")
-        if (
-            left_digits is not None
-            and min_value
-            and math.ceil(math.log10(abs(min_value))) > left_digits  # type: ignore[arg-type]
-        ):
-            raise ValueError("Min value must fit within left digits")
+        limit = 10**left_digits if left_digits is not None else None
+        if limit is not None:
+            # The interval may end at either power of ten, but the result must lie strictly inside.
+            if max_value is not None and not -limit < max_value <= limit:
+                raise ValueError("Max value must fit within left digits")
+            if min_value is not None and not -limit <= min_value < limit:
+                raise ValueError("Min value must fit within left digits")
 
         # if either left or right digits are not specified we randomly choose a length
         max_random_digits = 100
@@ -354,7 +349,10 @@ class Provider(BaseProvider):
 
         if sign == "+":
             if max_value is not None:
-                left_number = str(self.random_int(int(max(min_value or 0, 0)), int(max_value)))
+                upper = int(max_value)
+                if limit is not None:
+                    upper = min(upper, limit - 1)
+                left_number = str(self.random_int(int(max(min_value or 0, 0)), upper))
             else:
                 min_left_digits = math.ceil(math.log10(max(min_value or 1, 1)))
                 if left_digits is None:
@@ -362,12 +360,10 @@ class Provider(BaseProvider):
                 left_number = str(self._random_int_of_length(left_digits))
         else:
             if min_value is not None:
-                left_number = str(
-                    self.random_int(
-                        int(abs(min(max_value or 0, 0))),  # type: ignore[arg-type,call-overload]
-                        int(abs(min_value)),  # type: ignore[arg-type,call-overload]
-                    )
-                )
+                upper = abs(int(min_value))
+                if limit is not None:
+                    upper = min(upper, limit - 1)
+                left_number = str(self.random_int(abs(int(min(max_value or 0, 0))), upper))
             else:
                 min_left_digits = math.ceil(math.log10(abs(min(max_value or 1, 1))))  # type: ignore[arg-type]
                 if left_digits is None:
