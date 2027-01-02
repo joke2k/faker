@@ -440,6 +440,8 @@ class OptionalProxy:
         def wrapper(*args: Any, prob: float = 0.5, **kwargs: Any) -> RetType | None:
             if not 0 < prob <= 1.0:
                 raise ValueError("prob must be between 0 and 1")
-            return function(*args, **kwargs) if self._proxy.boolean(chance_of_getting_true=int(prob * 100)) else None
+            # Use the same RNG as locale selection, since multi-locale proxies have no .random.
+            rng = self._proxy.factories[0].random
+            return function(*args, **kwargs) if rng.random() < prob else None
 
         return wrapper
