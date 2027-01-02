@@ -10,11 +10,16 @@ class TestOptionalClass:
         values = {fake.optional.boolean() for _ in range(100)}
         assert values == {True, False, None}
 
-    def test_optional_probability(self) -> None:
-        """The probability is configurable."""
-        fake = Faker()
+    @pytest.mark.parametrize("locales", [["en_US"], ["en_US", "fr_FR"]])
+    def test_optional_probability(self, locales: list[str], monkeypatch: pytest.MonkeyPatch) -> None:
+        """Even a probability below one percent can produce a value."""
+        fake = Faker(locales)
+        fake.seed_instance(42)
+        draws = iter([0.004, 0.005])
+        monkeypatch.setattr(fake.factories[0].random, "random", lambda: next(draws))
 
-        fake.optional.name(prob=0.1)
+        assert fake.optional.pyint(7, 7, prob=0.005) == 7
+        assert fake.optional.pyint(7, 7, prob=0.005) is None
 
     def test_optional_arguments(self) -> None:
         """Other arguments are passed through to the function."""
