@@ -4,6 +4,7 @@ import string
 from typing import Pattern
 
 from faker.providers.automotive import calculate_vin_str_weight
+from faker.providers.automotive.cs_CZ import Provider as CsCzAutomotiveProvider
 from faker.providers.automotive.de_AT import Provider as DeAtAutomotiveProvider
 from faker.providers.automotive.de_DE import Provider as DeDeAutomotiveProvider
 from faker.providers.automotive.en_IN import Provider as EnInAutomotiveProvider
@@ -481,6 +482,15 @@ class TestRuRu(_SimpleAutomotiveTestMixin):
             vehicle_category = faker.vehicle_category()
             assert isinstance(vehicle_category, str)
             assert vehicle_category in RuRuAutomotiveProvider.vehicle_categories
+
+
+class TestCsCz(_SimpleAutomotiveTestMixin):
+    """Test cs_CZ automotive provider methods"""
+
+    license_plate_pattern: Pattern = re.compile(r"[1-9](?P<region>[A-Z])[0-9A-Z] \d{4}")
+
+    def perform_extra_checks(self, license_plate, match):
+        assert match.group("region") in CsCzAutomotiveProvider.license_plate_region_codes
 
 
 class TestSkSk(_SimpleAutomotiveTestMixin):
