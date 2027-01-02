@@ -545,3 +545,16 @@ class TestViVn:
             safe_color_name = faker.safe_color_name()
             assert isinstance(safe_color_name, str)
             assert safe_color_name in ViVNColorProvider.safe_colors
+
+
+def test_color_methods_respect_seed_instance_after_prior_use():
+    from faker import Faker
+
+    fake = Faker()
+    fake.color()
+    for method in ("color", "color_rgb", "color_rgb_float", "color_hsl", "color_hsv"):
+        fake.seed_instance(4761)
+        first = [getattr(fake, method)() for _ in range(3)]
+        fake.seed_instance(4761)
+        second = [getattr(fake, method)() for _ in range(3)]
+        assert first == second, method

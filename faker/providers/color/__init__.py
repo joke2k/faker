@@ -1,5 +1,4 @@
 from collections import OrderedDict
-from functools import cached_property
 from typing import Dict, Optional, Tuple
 
 from ...typing import HueType
@@ -223,7 +222,7 @@ class Provider(BaseProvider):
         """
         return f"rgb({self.random_int(0, 255)},{self.random_int(0, 255)},{self.random_int(0, 255)})"
 
-    @cached_property
+    @property
     def _random_color(self):
         return RandomColor(self.generator)
 
