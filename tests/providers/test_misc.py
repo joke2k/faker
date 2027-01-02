@@ -575,6 +575,19 @@ class TestMiscProvider:
         assert json_data.get("item1") == "FooBarBaz"
         assert json_data.get("item2") == "FooBarBAZ"
 
+    def test_json_token_after_newline(self, faker_with_foobar):
+        kwargs = {
+            "data_columns": {
+                "item1": "first line\n{{ foo_bar:argument_group }}\nlast line",
+                "item2": "@first line\n{{ foo_bar }}",
+            },
+            "num_rows": 1,
+        }
+        json_data = json.loads(faker_with_foobar.json(**kwargs))
+
+        assert json_data["item1"] == "first line\nFooBarBaz\nlast line"
+        assert json_data["item2"].endswith("first line\nFooBar")
+
     def test_json_multiple_rows(self, faker_with_foobar):
         kwargs = {
             "data_columns": {"item": "foo_bar"},
@@ -786,6 +799,13 @@ class TestMiscProvider:
             assert len(row) == 18
             assert row[0:9].strip() == "FooBarBaz"
             assert row[9:18].strip() == "FooBarBAR"
+
+    def test_fixed_width_token_after_newline(self, faker_with_foobar):
+        kwargs = {
+            "data_columns": [(20, "first line\n{{ foo_bar:argument_group }}")],
+            "num_rows": 1,
+        }
+        assert faker_with_foobar.fixed_width(**kwargs) == "first line\nFooBarBaz"
 
     def test_fixed_width_invalid_arguments_type(self, faker_with_foobar):
         kwargs = {

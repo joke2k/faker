@@ -888,7 +888,7 @@ class Provider(BaseProvider):
         """
 
         # Check for PyStr first as complex strings may start with @
-        if re.match(r".*\{\{.*\}\}.*", definition):
+        if re.search(r"\{\{.*\}\}", definition, re.DOTALL):
             return self.generator.pystr_format(definition)
 
         # Check for fixed @words that won't be generated
